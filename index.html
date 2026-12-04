@@ -131,7 +131,8 @@ const curV=(e,k)=>{if(!e)return 5;let x=e[k];if(x==null){const v=(ALI[k]||[]).ma
 const techPct=pid=>{const e=S.evals.filter(x=>x.pid===pid).sort((a,b)=>b.date.localeCompare(a.date))[0];return e?avg(e)/mx(e)*100:null};
 const monLbl=ym=>new Date(ym+"-01").toLocaleString("en",{month:"short",year:"numeric",timeZone:"UTC"});
 const SORTS=[["alpha","Alphabetical"],["month","Monthly attendance %"],["all","Overall attendance %"],["tech","Technical rating"]];
-function sortCtx(tm){const so=S.sort||"alpha";const months=[...new Set(S.sessions.filter(s=>(s.team||"")===tm).map(s=>String(s.date).slice(0,7)))].sort().reverse();return{so,months,mo:months.includes(S.sortm)?S.sortm:months[0]}}
+let SS=null;
+function sortCtx(tm,ov){const so=ov||S.sort||"alpha";const months=[...new Set(S.sessions.filter(s=>(s.team||"")===tm).map(s=>String(s.date).slice(0,7)))].sort().reverse();return{so,months,mo:months.includes(S.sortm)?S.sortm:months[0]}}
 const rOf=(p,ym,ex)=>{const t=attStats(p.id,ym,ex);return isInd(p)?(t.t||null):t.rate};
 const metricOf=(p,c,ex)=>c.so==="month"?(c.mo?rOf(p,c.mo,ex):null):c.so==="all"?rOf(p,"",ex):c.so==="tech"?techPct(p.id):null;
 const extraOf=(p,c,ex)=>{const m=metricOf(p,c,ex);if(c.so==="month")return m==null?"no sessions in "+(c.mo?monLbl(c.mo):"this group"):monLbl(c.mo)+": "+(isInd(p)?cntTxt(m):m+"%");if(c.so==="all")return m==null?"no sessions yet":isInd(p)?cntTxt(m):m+"% attendance";if(c.so==="tech")return m==null?"no evaluation":"Technical "+Math.round(m)+"%";return""};
@@ -201,7 +202,7 @@ function sessionsTab(){
 }
 function sessionView(){
   const s=S.sessions.find(x=>x.id===view.id);if(!s){view=null;return""}
-  const sc=sortCtx(s.team||""),pl=S.players.filter(p=>(p.team||"")===(s.team||"")).sort(sortCmp(sc,s.id)),pf=pl.filter(p=>fltS==="all"||(s.att||{})[p.id]===fltS);
+  const sc=sortCtx(s.team||"",SS||"tech"),pl=S.players.filter(p=>(p.team||"")===(s.team||"")).sort(sortCmp(sc,s.id)),pf=pl.filter(p=>fltS==="all"||(s.att||{})[p.id]===fltS);
   const plan=S.plans.find(p=>p.id===s.planId);
   s.att=s.att||{};s.perf=s.perf||{};
   const c=k=>Object.values(s.att).filter(v=>v===k).length;
@@ -256,7 +257,7 @@ const act={
   openP(d){attF="";ret=null;view={type:"player",id:d.id};window.scrollTo(0,0);render()},
   attf(d){attF=attF===d.v?"":d.v;render()},
   newEval(d){const p=P(d.id);if(p)S.grp=grpOf(p);EQ="";evP=d.id;tab="eval";view=null;arm=null;window.scrollTo(0,0);render()},
-  openS(d){ret=view&&view.type==="player"?view.id:null;editOn=null;fltS="all";QA="";view={type:"session",id:d.id};window.scrollTo(0,0);render()},
+  openS(d){ret=view&&view.type==="player"?view.id:null;editOn=null;{const q=S.sessions.find(x=>x.id===d.id);fltS=q&&q.att&&Object.values(q.att).includes("P")?"P":"all"}SS="tech";QA="";view={type:"session",id:d.id};window.scrollTo(0,0);render()},
   back(){arm=null;editOn=null;if(view&&view.type==="session"&&ret&&P(ret)){view={type:"player",id:ret};ret=null}else view=null;render()},
   toggleEdit(){editOn=editOn===view.id?null:view.id;arm=null;render()},
   saveS(){const s=S.sessions.find(x=>x.id===view.id);if(!s)return;s.title=val("#xt");s.date=val("#xd")||s.date;s.time=val("#xm");s.planId=$("#xp").value;editOn=null;save();render()},
@@ -595,6 +596,7 @@ document.addEventListener("change",e=>{
   const f=e.target.dataset.f;if(!f)return;
   if(f==="evp"){evP=e.target.value;render();return}
   if(f==="fltS"){fltS=e.target.value;render();return}
+  if(f==="sortby"&&view&&view.type==="session"){SS=e.target.value;render();return}
   if(f==="sortby"||f==="sortm"||f==="dashm"){S[f==="sortby"?"sort":f==="sortm"?"sortm":"dashm"]=e.target.value;save();render();return}
   if(f==="pplan"){const q=S.sessions.find(x=>x.id===e.target.dataset.sid);if(q){q.planId=e.target.value;save();render()}return}
   const s=view&&S.sessions.find(x=>x.id===view.id);if(!s)return;
