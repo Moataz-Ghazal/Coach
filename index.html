@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Coach">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#2f7d4f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Coach Notebook</title>
+<style>
+:root{--bg:#f3f6f3;--card:#fff;--tx:#17211b;--mu:#66736b;--ac:#2f7d4f;--ac2:#e6f1ea;--bd:#dde4df;--bad:#c0392b;--warn:#b7791f;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101512;--card:#19201b;--tx:#e9efe9;--mu:#92a097;--ac:#4cb277;--ac2:#1f2e25;--bd:#2a342d;--bad:#e5695a;--warn:#e0a94a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101512;--card:#19201b;--tx:#e9efe9;--mu:#92a097;--ac:#4cb277;--ac2:#1f2e25;--bd:#2a342d;--bad:#e5695a;--warn:#e0a94a;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;padding-bottom:84px;zoom:.85}
+#app{max-width:640px;margin:0 auto;padding:16px}
+h1{font-size:26px;margin:4px 0 14px}h2{font-size:15px;color:var(--mu);margin:20px 0 8px;text-transform:uppercase;letter-spacing:.04em}h2 span{font-weight:400}
+h3{margin:14px 0 6px;font-size:16px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:10px}
+input,select,textarea{width:100%;font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:10px;margin-bottom:8px}
+textarea{min-height:76px}
+button{font:inherit;cursor:pointer;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;padding:9px 12px}
+button.pri{background:var(--ac);border-color:var(--ac);color:#fff;width:100%;font-weight:600}
+button.del{color:var(--bad);width:100%;margin-top:14px}
+button.back{border:0;background:none;color:var(--ac);padding:0 0 8px;font-weight:600}
+.row{display:flex;justify-content:space-between;align-items:center;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:6px;cursor:pointer}
+.row i{color:var(--mu);font-style:normal;font-size:22px}
+small{display:block;color:var(--mu)}
+.empty{color:var(--mu);text-align:center;padding:24px 0}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
+nav button{flex:1;border:0;border-radius:0;background:none;color:var(--mu);padding:12px 4px;font-size:13px}
+nav button.on{color:var(--ac);font-weight:700}
+.seg{display:flex;gap:6px;margin:6px 0}
+.seg button{flex:1;padding:8px 0}
+.seg button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.seg button.on[data-v="A"]{background:var(--bad);border-color:var(--bad)}
+.seg button.on[data-v="L"]{background:var(--warn);border-color:var(--warn)}
+.pl{border-top:1px solid var(--bd);padding:10px 0}.pl:first-child{border-top:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bar{display:flex;align-items:center;gap:8px;margin:4px 0;font-size:14px}.bar b{width:78px;font-weight:500}
+.bar div{flex:1;height:8px;background:var(--bd);border-radius:6px;overflow:hidden}.bar div i{display:block;height:100%;background:var(--ac)}
+.sk{display:flex;align-items:center;gap:10px;margin:6px 0}.sk b{width:78px;font-weight:500}.sk input{margin:0;padding:0}.sk output{width:22px;text-align:right}
+.tag{display:inline-block;background:var(--ac2);color:var(--ac);border-radius:8px;padding:2px 8px;font-size:13px;margin-right:4px}
+.top{display:flex;justify-content:space-between;align-items:flex-start}.top .back{padding-bottom:0}.mini{padding:4px 12px;font-size:13px;border-radius:8px}
+.chips{display:flex;gap:6px;overflow-x:auto;margin:0 0 12px;padding-bottom:4px}
+.chips button{white-space:nowrap;flex:none}.chips button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+details.card summary{font-weight:600;cursor:pointer}details.card[open] summary{margin-bottom:10px}
+.stats div[data-a]{cursor:pointer}.stats div.on{background:var(--ac);color:#fff}.stats{display:flex;gap:8px}.stats div{flex:1;background:var(--ac2);border-radius:10px;padding:8px;text-align:center}.stats b{display:block;font-size:20px}
+:root{--b1:#d9ec3c;--b2:#5aa2f0;--b3:#9cc7f5;--b4:#e0412b}
+.pn-l{display:block;font-size:12px;color:var(--mu)}.pn-l select,.pn-l input{margin-top:2px}
+.pn-strip{display:flex;border:2px solid #fff;outline:1px solid var(--bd);border-radius:6px;background:#2a6db5;min-height:54px;overflow:hidden;margin:6px 0}
+.pn-seg{padding:6px 5px;color:#fff;border-right:1.5px solid #fff;position:relative;font-size:12px;line-height:1.25;overflow:hidden}.pn-seg:last-child{border-right:0}
+.pn-seg::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:var(--c)}.pn-seg b{display:block;margin-top:5px;font-size:13px}
+.pn-sum b{font-size:20px}.pn-sum b.ok{color:var(--ac)}.pn-sum b.warn{color:var(--bad)}
+.pn-blk{border:1px solid var(--bd);border-radius:10px;margin:8px 0;overflow:hidden}
+.pn-bh{display:flex;justify-content:space-between;align-items:center;padding:7px 10px;background:var(--ac2);border-left:6px solid var(--c)}
+.pn-it{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:8px;align-items:center;padding:7px 10px;border-top:1px solid var(--bd);cursor:pointer}
+.pn-it2 i{font-style:normal;color:var(--mu);font-size:22px}
+.pn-bld{grid-template-columns:64px minmax(0,1fr)}.pn-bld .pn-step{grid-column:1/-1;justify-content:space-between}.pn-mv,.pn-tm{display:flex;align-items:center;gap:3px}.pn-mv button{width:36px}
+.pn-th svg{width:64px;height:32px;display:block;border-radius:3px}
+.pn-step{display:flex;align-items:center;gap:3px;white-space:nowrap}.pn-step button{width:30px;padding:4px 0}.pn-step span{min-width:30px;text-align:center}.pn-x{border:0!important;background:none!important;color:var(--mu)}
+.pn-emp{padding:10px;color:var(--mu);font-size:14px;border-top:1px solid var(--bd)}
+.pn-chips{display:flex;gap:6px;overflow-x:auto;margin:6px 0;padding-bottom:2px}.pn-chip{white-space:nowrap;border-radius:999px;padding:6px 12px;font-size:14px;flex:none}.pn-chip.on{background:var(--tx);color:var(--bg);border-color:var(--tx)}.pn-chip i{font-style:normal;opacity:.65}
+.pn-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pn-card{padding:0;overflow:hidden;text-align:left;display:flex;flex-direction:column;border-radius:10px}.pn-card svg{width:100%;aspect-ratio:2/1;display:block}.pn-card b,.pn-card small{padding:0 9px}.pn-card b{padding-top:7px;font-size:14px;line-height:1.25}.pn-card small{padding-bottom:9px}
+.pn-ov{position:fixed;inset:0;background:rgba(8,18,30,.6);display:flex;align-items:center;justify-content:center;padding:12px;z-index:30}
+.pn-dlg{background:var(--card);color:var(--tx);border-radius:14px;max-width:560px;width:100%;max-height:calc(100svh - 24px);overflow:auto}
+.pn-pic{background:#13325a;padding:12px}.pn-pic svg{width:100%;aspect-ratio:2/1;display:block;border-radius:4px}
+.pn-txt{padding:14px 16px 18px}.pn-txt h2{font-size:22px;color:var(--tx);text-transform:none;letter-spacing:0;margin:0 0 8px}.pn-txt h4{margin:14px 0 4px;font-size:15px}.pn-txt p{margin:0}.pn-txt ol{margin:0;padding-left:20px}
+.pn-cls{float:right}.pn-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.pn-facts div{background:var(--ac2);border-radius:8px;padding:6px 9px;font-size:12px;color:var(--mu)}.pn-facts b{display:block;color:var(--tx);font-size:14px}
+.pn-cue{border-left:4px solid var(--b1);background:var(--ac2);padding:8px 10px;border-radius:0 8px 8px 0}
+.pn-add{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-bottom:6px}
+</style></head><body>
+<div id="app"></div>
+<nav>
+<button data-t="dash">Dashboard</button><button data-t="players">Players</button><button data-t="sessions">Sessions</button><button data-t="eval">Evaluate</button><button data-t="plans">Planner</button>
+</nav>
+<script>
+const K="coachnb1",SK=["Forehand","Backhand","Serve","Volley","Return","Movement","Tactics","Attitude"];
+let S={players:[],sessions:[],plans:[],evals:[]};
+try{const r=localStorage.getItem(K);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+let booting=true,DB=null,dbT=null;
+var SB="https://vsbjlqpapsywwcbbeaiz.supabase.co",SBK="sb_publishable_Q3VccjT6M20nkHubmUx2KQ_yeKoNs9s",syncT=null,syncing=0,sess=null;try{sess=JSON.parse(localStorage.getItem("coachnb-sb"))}catch(e){}
+const setStat=m=>{const e=document.getElementById("stat");if(e)e.textContent=m};
+const pushDb=()=>{idbSave();setStat("Saved on this device · "+new Date().toLocaleTimeString("en",{hour:"2-digit",minute:"2-digit"}));schedSync()};
+
+/* ---- durable storage: IndexedDB mirror + rolling daily snapshots ---- */
+const IDBN="coachnb-db";let _idb=null;
+const idb=()=>_idb||(_idb=new Promise((res,rej)=>{try{const r=indexedDB.open(IDBN,1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}));
+const kv=async(mode,fn)=>{const d=await idb();return new Promise((res,rej)=>{const t=d.transaction("kv",mode),s=t.objectStore("kv"),q=fn(s);t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)})};
+let idbT=null;
+function idbSave(){clearTimeout(idbT);idbT=setTimeout(async()=>{try{const j=JSON.stringify(S),day=new Date().toISOString().slice(0,10);await kv("readwrite",s=>{s.put(j,"state");s.put(j,"snap-"+day)});const keys=await kv("readonly",s=>s.getAllKeys());const snaps=keys.filter(k=>String(k).startsWith("snap-")).sort();for(const k of snaps.slice(0,Math.max(0,snaps.length-30)))await kv("readwrite",s=>s.delete(k));refreshSnaps()}catch(e){setStat("Saved in app only (extra backup unavailable)")}},400)}
+async function refreshSnaps(){const el=document.getElementById("snp");if(!el)return;try{const keys=(await kv("readonly",s=>s.getAllKeys())).filter(k=>String(k).startsWith("snap-")).sort().reverse();el.innerHTML='<option value="">Auto-backups ('+keys.length+')</option>'+keys.map(k=>'<option value="'+k+'">'+String(k).slice(5)+'</option>').join("")}catch(e){}}
+const save=()=>{if(!booting)S.ts=Date.now();try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}pushDb()};
+const uid=()=>Math.random().toString(36).slice(2,9);
+function seedNov(){}
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const today=()=>new Date().toISOString().slice(0,10);
+const val=id=>($(id)?$(id).value.trim():"");
+const teams=()=>[...new Set(S.players.map(p=>p.team).filter(Boolean))].sort();
+const groups=()=>[...teams(),NONE];
+const grpOf=p=>p.team||NONE;
+const curG=()=>{const g=groups();if(!g.includes(S.grp))S.grp=g[0];return S.grp};
+const chips=()=>`<div class="chips">${groups().map(g=>`<button data-a="grp" data-g="${esc(g)}" class="${g===curG()?"on":""}">${esc(g)} · ${S.players.filter(p=>grpOf(p)===g).length}</button>`).join("")}</div>`;
+const P=id=>S.players.find(p=>p.id===id);
+const NONE="Individual";let editOn=null,fltS="all";
+let tab="dash",view=null,arm=null,evP=null,attF="",ret=null;
+
+function heldList(pid,ym,ex){
+  const pl=S.players.find(x=>x.id===pid),tm=pl?(pl.team||""):"";
+  let h=S.sessions.filter(s=>(!ex||s.id!==ex)&&(s.team||"")===tm&&s.att&&Object.keys(s.att).length&&(!ym||String(s.date).startsWith(ym)));
+  if(!ym){const f=S.sessions.filter(s=>s.att&&s.att[pid]).map(s=>s.date).sort()[0];h=f?h.filter(s=>s.date>=f):[]}
+  return h.sort((a,b)=>b.date.localeCompare(a.date)).map(s=>({s,v:s.att[pid]||"A",mk:!!s.att[pid]}));
+}
+function attStats(pid,ym,ex){
+  let p=0,a=0,l=0,e=0;
+  heldList(pid,ym,ex).forEach(o=>{if(o.v==="P")p++;else if(o.v==="A")a++;else if(o.v==="L")l++;else if(o.v==="E")e++});
+  const t=p+a+l+e;return{p,a,l,e,t,rate:t?Math.round((p+l)/t*100):null};
+}
+const rateTxt=pid=>{const s=attStats(pid);return s.t?s.rate+"% attendance":"no sessions yet"};
+const ks=o=>o.keys||SK,mx=o=>o.max||5;
+const avg=o=>{const v=ks(o).map(k=>o[k]).filter(x=>x!=null);return v.length?v.reduce((x,y)=>x+y,0)/v.length:0};
+const bars=o=>ks(o).map(k=>`<div class="bar"><b>${k}</b><div><i style="width:${(o[k]||0)/mx(o)*100}%"></i></div><span>${o[k]==null?"-":o[k]}</span></div>`).join("");
+const ALI={Forehand:["F.C","F.D"],Backhand:["B.C","B.D"],Movement:["Phys."],Attitude:["Attit."]};
+const curV=(e,k)=>{if(!e)return 5;let x=e[k];if(x==null){const v=(ALI[k]||[]).map(n=>e[n]).filter(n=>n!=null);x=v.length?v.reduce((a,b)=>a+b,0)/v.length:null}return x==null?5:Math.max(1,Math.min(10,Math.round(x/mx(e)*10)))};
+const techPct=pid=>{const e=S.evals.filter(x=>x.pid===pid).sort((a,b)=>b.date.localeCompare(a.date))[0];return e?avg(e)/mx(e)*100:null};
+const monLbl=ym=>new Date(ym+"-01").toLocaleString("en",{month:"short",year:"numeric",timeZone:"UTC"});
+const SORTS=[["alpha","Alphabetical"],["month","Monthly attendance %"],["all","Overall attendance %"],["tech","Technical rating"]];
+function sortCtx(tm){const so=S.sort||"alpha";const months=[...new Set(S.sessions.filter(s=>(s.team||"")===tm).map(s=>String(s.date).slice(0,7)))].sort().reverse();return{so,months,mo:months.includes(S.sortm)?S.sortm:months[0]}}
+const metricOf=(p,c,ex)=>c.so==="month"?(c.mo?attStats(p.id,c.mo,ex).rate:null):c.so==="all"?attStats(p.id,"",ex).rate:c.so==="tech"?techPct(p.id):null;
+const extraOf=(p,c,ex)=>{const m=metricOf(p,c,ex);if(c.so==="month")return m==null?"no sessions in "+(c.mo?monLbl(c.mo):"this group"):monLbl(c.mo)+": "+m+"%";if(c.so==="all")return m==null?"no sessions yet":m+"% attendance";if(c.so==="tech")return m==null?"no evaluation":"Technical "+Math.round(m)+"%";return""};
+const sortCmp=(c,ex)=>(a,b)=>{if(c.so!=="alpha"){const x=metricOf(a,c,ex),y=metricOf(b,c,ex);if(x!==y){if(x==null)return 1;if(y==null)return -1;return y-x}}return a.name.localeCompare(b.name,"ar")};
+const FLT=[["all","All statuses"],["P","Present"],["L","Late"],["E","Excused"],["A","Absent"]];
+const sortBar=c=>`<div class="two"><select data-f="sortby" aria-label="Sort players">${SORTS.map(o=>`<option value="${o[0]}" ${o[0]===c.so?"selected":""}>Sort: ${o[1]}</option>`).join("")}</select><select data-f="fltS" aria-label="Filter by status">${FLT.map(o=>`<option value="${o[0]}" ${o[0]===fltS?"selected":""}>${o[0]==="all"?o[1]:"Show: "+o[1]}</option>`).join("")}</select></div>${c.so==="month"&&c.months.length?`<div class="two"><select data-f="sortm" aria-label="Month">${c.months.map(m=>`<option value="${m}" ${m===c.mo?"selected":""}>${monLbl(m)}</option>`).join("")}</select><span></span></div>`:""}`;
+const delBtn=(t,id)=>`<button class="del" data-a="del" data-t="${t}" data-id="${id}">${arm===id?"Tap again to confirm delete":"Delete"}</button>`;
+const teamList=()=>`<datalist id="tl">${teams().map(t=>`<option value="${esc(t)}">`).join("")}</datalist>`;
+
+let Q="",QA="";const qm=p=>norm(QA).split(/\s+/).filter(Boolean).every(t=>norm(p.name).includes(t));
+const norm=s=>String(s||"").toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g,"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه");
+function pctx(){
+  const g=curG(),tm=g===NONE?"":g,so=S.sort||"alpha",srch=norm(Q).trim().length>0;
+  const months=[...new Set(S.sessions.filter(s=>srch||(s.team||"")===tm).map(s=>String(s.date).slice(0,7)))].sort().reverse();
+  return{g,so,srch,months,mo:months.includes(S.sortm)?S.sortm:months[0]};
+}
+function playersList(){
+  const{g,so,srch,mo}=pctx(),q=norm(Q).split(/\s+/).filter(Boolean);
+  const metric=p=>so==="month"?(mo?attStats(p.id,mo).rate:null):so==="all"?attStats(p.id).rate:so==="tech"?techPct(p.id):null;
+  const extra=p=>{if(so==="month"){const r=mo?attStats(p.id,mo).rate:null;return r==null?"no sessions in "+(mo?monLbl(mo):"this group"):monLbl(mo)+": "+r+"%"}if(so==="tech"){const t=techPct(p.id);return t==null?"no evaluation":"Technical "+Math.round(t)+"%"}return""};
+  const list=S.players.filter(p=>srch?q.every(t=>norm(p.name).includes(t)):grpOf(p)===g).sort((a,b)=>{if(so!=="alpha"){const x=metric(a),y=metric(b);if(x!==y){if(x==null)return 1;if(y==null)return -1;return y-x}}return a.name.localeCompare(b.name,"ar")});
+  if(!list.length)return `<p class="empty">${srch?"No players match “"+esc(Q.trim())+"”.":"No players in "+esc(g)+" yet."}</p>`;
+  return `<h2>${srch?"Search results":esc(g)} <span>${list.length}</span></h2>`+list.map(p=>`<div class="row" data-a="openP" data-id="${p.id}"><div><b dir="auto">${esc(p.name)}</b><small>${esc([srch?grpOf(p):"",extra(p),p.gender,p.level,so==="month"||so==="tech"?"":rateTxt(p.id)].filter(Boolean).join(" · "))}</small></div><i>›</i></div>`).join("");
+}
+function playersTab(){
+  const{g,so,months,mo}=pctx();
+  return `<h1>Players</h1>${chips()}<input id="q" type="search" dir="auto" placeholder="Search players in all groups" value="${esc(Q)}" autocomplete="off">
+  <div class="two"><select data-f="sortby" aria-label="Sort players">${SORTS.map(o=>`<option value="${o[0]}" ${o[0]===so?"selected":""}>Sort: ${o[1]}</option>`).join("")}</select>${so==="month"&&months.length?`<select data-f="sortm" aria-label="Month">${months.map(m=>`<option value="${m}" ${m===mo?"selected":""}>${monLbl(m)}</option>`).join("")}</select>`:"<span></span>"}</div>
+  <details class="card"><summary>Add player</summary><input id="pn" dir="auto" placeholder="Player name"><input id="pt" list="tl" placeholder="Team (leave empty for an individual player)" value="${g===NONE?"":esc(g)}">${teamList()}
+  <select id="pl"><option>Beginner</option><option>Intermediate</option><option>Advanced</option><option>Competition</option></select>
+  <input id="pc" placeholder="Parent contact (optional)"><button class="pri" data-a="addP">Add player</button></details>
+  <div id="plist">${playersList()}</div>`;
+}
+function playerView(){
+  const p=P(view.id);if(!p){view=null;return""}
+  const s=attStats(p.id);
+  const ev=S.evals.filter(e=>e.pid===p.id).sort((a,b)=>b.date.localeCompare(a.date));
+  const ss=S.sessions.filter(x=>x.att&&x.att[p.id]).sort((a,b)=>b.date.localeCompare(a.date));
+  return `<button class="back" data-a="back">‹ Back</button><h1 dir="auto">${esc(p.name)}</h1>
+  <p><span class="tag">${esc(p.team||"No team")}</span>${p.level?`<span class="tag">${esc(p.level)}</span>`:""}${p.gender?`<span class="tag">${p.gender}</span>`:""}</p>${[p.dob?"Born "+p.dob:"",p.etf?"ETF No. "+p.etf:"",p.start?"Started "+p.start:""].filter(Boolean).map(x=>`<small>${esc(x)}</small>`).join("")}${p.contact?`<small>Parent: ${esc(p.contact)}</small>`:""}
+  <h2>Attendance</h2><div class="stats"><div><b>${s.rate==null?"-":s.rate+"%"}</b>rate</div>${[["P","present",s.p],["A","absent",s.a],["L","late",s.l]].concat(s.e?[["E","excused",s.e]]:[]).map(x=>`<div data-a="attf" data-v="${x[0]}" class="${attF===x[0]?"on":""}"><b>${x[2]}</b>${x[1]}</div>`).join("")}</div><small>Sessions with no mark count as absent. Tap present, absent or late to see the sessions.</small>${attF?(()=>{const L=heldList(p.id).filter(o=>o.v===attF).map(o=>o.s),N={P:"Present",A:"Absent",L:"Late",E:"Excused"}[attF];return `<h3>${N} · ${L.length} session${L.length===1?"":"s"}</h3>`+(L.map(x=>`<div class="row" data-a="openS" data-id="${x.id}"><div><b>${esc(x.date)}</b><small>${esc([x.title||"Session",x.time].filter(Boolean).join(" · "))}</small></div><i>›</i></div>`).join("")||`<p class="empty">None.</p>`)})():""}
+  <h2>Latest evaluation</h2>${ev.length?`<div class="card"><small>${ev[0].date||"No date"} · average ${avg(ev[0]).toFixed(1)}${ev[0].max?"/"+ev[0].max:""}</small>${bars(ev[0])}${ev[0].note?`<p>${esc(ev[0].note)}</p>`:""}</div>`:`<p class="empty">No evaluations yet.</p>`}
+  <button class="pri" data-a="newEval" data-id="${p.id}">${ev.length?"New evaluation (starts from this rating)":"New evaluation"}</button>
+  <h2>Session notes</h2>${ss.filter(x=>x.perf&&x.perf[p.id]&&(x.perf[p.id].n||x.perf[p.id].r)).map(x=>{const f=x.perf[p.id];return `<div class="card"><small>${x.date} · ${esc(x.title||"Session")}${f.r?" · "+f.r+"/10":""}</small>${esc(f.n||"")}</div>`}).join("")||`<p class="empty">No notes yet.</p>`}
+  ${delBtn("player",p.id)}`;
+}
+function sessionsTab(){
+  const g=curG(),tm=g===NONE?"":g;
+  const sorted=S.sessions.filter(s=>(s.team||"")===tm).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));
+  return `<h1>Sessions</h1>${chips()}<details class="card"><summary>Schedule a session for ${esc(g)}</summary><input id="sti" placeholder="Title (e.g. Serve and return)"><div class="two"><input id="sd" type="date" value="${today()}"><input id="st" type="time" value="17:00"></div>
+  <select id="sp"><option value="">No session plan</option>${S.plans.map(p=>`<option value="${p.id}">${esc(p.title)}</option>`).join("")}</select>
+  <button class="pri" data-a="addS">Schedule session</button></details>`+
+  (sorted.length?sorted.map(s=>{const n=s.att?Object.keys(s.att).length:0,pr=n?Object.values(s.att).filter(v=>v==="P").length:0;return `<div class="row" data-a="openS" data-id="${s.id}"><div><b>${esc(s.title||"Session")}</b><small>${[s.date,s.time].filter(Boolean).join(" · ")}${n?` · ${pr}/${n} present`:""}</small></div><i>›</i></div>`}).join(""):`<p class="empty">No sessions for ${esc(g)} yet.</p>`);
+}
+function sessionView(){
+  const s=S.sessions.find(x=>x.id===view.id);if(!s){view=null;return""}
+  const sc=sortCtx(s.team||""),pl=S.players.filter(p=>(p.team||"")===(s.team||"")).sort(sortCmp(sc,s.id)),pf=pl.filter(p=>fltS==="all"||(s.att||{})[p.id]===fltS);
+  const plan=S.plans.find(p=>p.id===s.planId);
+  s.att=s.att||{};s.perf=s.perf||{};
+  const c=k=>Object.values(s.att).filter(v=>v===k).length;
+  return `<div class="top"><button class="back" data-a="back">‹ Back</button><button class="mini" data-a="toggleEdit">${editOn===s.id?"Close":"✎ Edit"}</button></div><h1>${esc(s.title||"Session")}</h1>
+  <small>${[s.date,s.time,esc(s.team||NONE)].filter(Boolean).join(" · ")}</small>
+  ${editOn===s.id||arm===s.id?`<div class="card"><b>Edit session</b><br><br><input id="xt" placeholder="Title" value="${esc(s.title)}"><div class="two"><input id="xd" type="date" value="${esc(s.date)}"><input id="xm" type="time" value="${esc(s.time)}"></div>
+  <select id="xp"><option value="">No session plan</option>${S.plans.map(q=>`<option value="${q.id}" ${q.id===s.planId?"selected":""}>${esc(q.title)}</option>`).join("")}</select>
+  <button class="pri" data-a="saveS">Save changes</button>${delBtn("session",s.id)}</div>`:""}
+  <h2>Session plan</h2><select data-f="sessplan" aria-label="Session plan" dir="auto"><option value="">No session plan</option>${S.plans.map(q=>`<option value="${q.id}" ${q.id===s.planId?"selected":""}>${esc(q.title)}</option>`).join("")}</select>${plan?pnPlanView(plan):""}
+  <h2>Attendance · ${c("P")} present, ${c("A")} absent</h2>${sortBar(sc)}<input id="qa" type="search" dir="auto" placeholder="Search player name" value="${esc(QA)}" autocomplete="off"><p class="empty" id="qae" style="display:none">No players match.</p>
+  ${pf.length?pf.map(p=>{const v=s.att[p.id],f=s.perf[p.id]||{};return `<div class="card" data-n="${esc(norm(p.name))}"${qm(p)?"":' style="display:none"'}><b dir="auto">${esc(p.name)}</b>${sc.so==="alpha"?"":`<small>${esc(extraOf(p,sc,s.id))}</small>`}
+  <div class="seg">${[["P","Present"],["L","Late"],["E","Excused"],["A","Absent"]].map(x=>`<button data-a="att" data-id="${p.id}" data-v="${x[0]}" class="${v===x[0]?"on":""}">${x[1]}</button>`).join("")}</div>
+  <div class="two"><select data-f="rate" data-id="${p.id}"><option value="">Rating</option>${[1,2,3,4,5,6,7,8,9,10].map(n=>`<option ${f.r==n?"selected":""}>${n}</option>`).join("")}</select></div>
+  <textarea data-f="note" data-id="${p.id}" placeholder="Performance note">${esc(f.n||"")}</textarea></div>`}).join(""):`<p class="empty">${pl.length?"No players with this status.":"No players in this team yet."}</p>`}
+  <h2>Session summary</h2><textarea data-f="snote" placeholder="What worked, what to change next time">${esc(s.notes||"")}</textarea>`;
+}
+let EQ="";
+function evList(){const g=curG(),w=norm(EQ).split(/\s+/).filter(Boolean);return (w.length?S.players.filter(p=>w.every(t=>norm(p.name).includes(t))):S.players.filter(p=>grpOf(p)===g)).sort((a,b)=>a.name.localeCompare(b.name,"ar"))}
+function evalTab(){
+  const g=curG(),pl=evList(),sb=`<input id="eq" type="search" dir="auto" placeholder="Search player name" value="${esc(EQ)}" autocomplete="off">`;
+  if(!pl.length)return `<h1>Evaluate</h1>${chips()}${sb}<p class="empty">${EQ?"No players match.":"No players in "+esc(g)+" yet."}</p>`;
+  if(!pl.some(p=>p.id===evP))evP=pl[0].id;
+  const ev=S.evals.filter(e=>e.pid===evP).sort((a,b)=>b.date.localeCompare(a.date));
+  return `<h1>Evaluate</h1>${chips()}${sb}<div class="card"><select id="ep" dir="auto" data-f="evp">${pl.map(p=>`<option value="${p.id}" ${p.id===evP?"selected":""}>${esc(p.name)}${EQ?" · "+esc(grpOf(p)):""}</option>`).join("")}</select>
+  <input id="ed" type="date" value="${today()}">
+  ${SK.map(k=>{const v=curV(ev[0],k);return `<div class="sk"><b>${k}</b><input type="range" min="1" max="10" value="${v}" data-k="${k}" oninput="this.nextElementSibling.textContent=this.value"><output>${v}</output></div>`}).join("")}
+  <textarea id="en" placeholder="Technical notes and focus for next weeks"></textarea><button class="pri" data-a="addE">Save evaluation</button></div>
+  <h2>History</h2>`+(ev.length?ev.map((e,i)=>{const prev=ev[i+1],d=prev&&(prev.max||5)===(e.max||5)?avg(e)-avg(prev):null;return `<div class="card"><small>${e.date||"No date"} · average ${avg(e).toFixed(1)}${e.max?"/"+e.max:""}${d!=null?` (${d>=0?"+":""}${d.toFixed(1)})`:""}</small>${bars(e)}${e.note?`<p>${esc(e.note)}</p>`:""}${delBtn("eval",e.id)}</div>`}).join(""):`<p class="empty">No evaluations for this player yet.</p>`);
+}
+function dashTab(){
+  const cur=today().slice(0,7),mons=[...new Set([cur,...S.sessions.map(s=>String(s.date).slice(0,7))])].sort().reverse(),ym=mons.includes(S.dashm)?S.dashm:cur,start=ym+"-01",end=ym+"-31";
+  const fm=s=>new Date(s+"T00:00:00Z").toLocaleDateString("en",{month:"short",day:"numeric",timeZone:"UTC"});
+  const cards=teams().map(t=>{
+    const reg=S.players.filter(p=>p.team===t),ids=new Set(reg.map(p=>p.id));
+    const ss=S.sessions.filter(s=>s.team===t&&s.date>=start&&s.date<=end&&s.att&&Object.keys(s.att).length);
+    const who=new Set();let best=null,bn=0;
+    ss.forEach(s=>{const h=Object.keys(s.att).filter(id=>ids.has(id)&&(s.att[id]==="P"||s.att[id]==="L"));h.forEach(id=>who.add(id));if(h.length>bn){bn=h.length;best=s}});
+    const pct=reg.length?Math.round(who.size/reg.length*100):0;
+    return `<div class="card"><h3 style="margin-top:0">${esc(t)}</h3><div class="stats"><div><b>${reg.length}</b>registered</div><div><b>${who.size}</b>attended</div><div><b>${bn}</b>max per session</div></div><div class="bar" style="margin-top:10px"><div><i style="width:${pct}%"></i></div><span>${pct}%</span></div><small>${ss.length} sessions${best?" · busiest: "+fm(best.date):""}</small></div>`;
+  }).join("");
+  return `<h1>Dashboard</h1><div class="two"><select data-f="dashm" aria-label="Month">${mons.map(m=>`<option value="${m}" ${m===ym?"selected":""}>${monLbl(m)}</option>`).join("")}</select><span></span></div><small>Calendar month: ${monLbl(ym)}. Late counts as attended.</small><div style="height:10px"></div>${cards||'<p class="empty">No teams yet.</p>'}`;
+}
+function plansTab(){return plannerTab()}
+function render(){
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===tab&&!view));
+  const keepY=window.scrollY;
+  $("#app").innerHTML=view?(view.type==="player"?playerView():sessionView()):({dash:dashTab,players:playersTab,sessions:sessionsTab,eval:evalTab,plans:plansTab}[tab])();
+  window.scrollTo(0,keepY);
+}
+const act={
+  addP(){const n=val("#pn");if(!n)return;S.players.push({id:uid(),name:n,team:val("#pt"),level:$("#pl").value,contact:val("#pc")});S.grp=val("#pt")||NONE;save();render()},
+  openP(d){attF="";ret=null;view={type:"player",id:d.id};window.scrollTo(0,0);render()},
+  attf(d){attF=attF===d.v?"":d.v;render()},
+  newEval(d){const p=P(d.id);if(p)S.grp=grpOf(p);EQ="";evP=d.id;tab="eval";view=null;arm=null;window.scrollTo(0,0);render()},
+  openS(d){ret=view&&view.type==="player"?view.id:null;editOn=null;fltS="all";QA="";view={type:"session",id:d.id};window.scrollTo(0,0);render()},
+  back(){arm=null;editOn=null;if(view&&view.type==="session"&&ret&&P(ret)){view={type:"player",id:ret};ret=null}else view=null;render()},
+  toggleEdit(){editOn=editOn===view.id?null:view.id;arm=null;render()},
+  saveS(){const s=S.sessions.find(x=>x.id===view.id);if(!s)return;s.title=val("#xt");s.date=val("#xd")||s.date;s.time=val("#xm");s.planId=$("#xp").value;editOn=null;save();render()},
+  grp(d){S.grp=d.g;view=null;save();render()},
+  addS(){S.sessions.push({id:uid(),title:val("#sti"),date:val("#sd")||today(),time:val("#st")||"17:00",team:curG()===NONE?"":curG(),planId:$("#sp").value,att:{},perf:{},notes:""});save();render()},
+  att(d){const s=S.sessions.find(x=>x.id===view.id);s.att[d.id]=s.att[d.id]===d.v?undefined:d.v;if(!s.att[d.id])delete s.att[d.id];save();render()},
+  addE(){const o={id:uid(),pid:evP,date:val("#ed")||today(),note:val("#en"),max:10};document.querySelectorAll("[data-k]").forEach(i=>o[i.dataset.k]=+i.value);S.evals.push(o);save();render()},
+  addPl(){const t=val("#plt");if(!t)return;const blocks=val("#plb").split("\n").map(l=>l.split(",").map(x=>x.trim())).filter(a=>a[0]).map(a=>({name:a[0],min:parseInt(a[1])||0,desc:a.slice(2).join(", ")}));S.plans.push({id:uid(),title:t,blocks});save();render()},
+  del(d){
+    if(arm!==d.id){arm=d.id;render();return}
+    arm=null;
+    if(d.t==="player"){S.players=S.players.filter(p=>p.id!==d.id);S.evals=S.evals.filter(e=>e.pid!==d.id);view=null}
+    else if(d.t==="session"){S.sessions=S.sessions.filter(s=>s.id!==d.id);view=null}
+    else if(d.t==="eval")S.evals=S.evals.filter(e=>e.id!==d.id);
+    else S.plans=S.plans.filter(p=>p.id!==d.id);
+    save();render();
+  }
+};
+const PN=(()=>{
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const BLOCKS=[{k:'warmup',n:'Warmup',c:'var(--b1)',t:20},{k:'drill1',n:'Drill 1',c:'var(--b2)',t:15},{k:'drill2',n:'Drill 2',c:'var(--b3)',t:15},{k:'gameplay',n:'Gameplay',c:'var(--b4)',t:40}];
+const CATS=[['warm','Warmup & coordination'],['stroke','Forehand & backhand'],['control','Control & placement'],['move','Movement'],['serve','Serve & return'],['net','Net play'],['game','Games & points'],['own','Your drills']];
+const FOCUS=[['stroke','Forehand / backhand consistency'],['control','Forehand / backhand control'],['move','Forehand + backhand (moving)'],['serve','Serve'],['net','Volleys'],['rally','Rallying with objectives'],['allcourt','All-court movement'],['match','Event prep - match play'],['orange','Court transition (orange ball)']];
+const MOVES=['Balance','Coordination','Agility','Reaction speed','Court awareness','Integration'];
+// diagram codes: P player, C coach, B basket, K cone, H hoop, Z zone, S numbered spot, A arrow, T note, W wall, O orange court
+const D={
+ lines:[['K',40,20],['K',40,50],['K',40,80],['A',95,20,48,20],['A',95,50,48,50],['A',95,80,48,80],['P',105,20],['P',122,20],['P',139,20],['P',105,50],['P',122,50],['P',139,50],['P',105,80],['P',122,80],['P',139,80],['T',6,8,'skip, shuffle, animal walk to the cone'],['N']],
+ react:[['P',20,18],['P',60,18],['P',100,18],['P',140,18],['P',180,18],['K',20,50],['K',60,50],['K',100,50],['K',140,50],['K',180,50],['P',20,82],['P',60,82],['P',100,82],['P',140,82],['P',180,82],['N']],
+ dribble:[['K',40,25],['K',80,75],['K',120,25],['K',160,75],['A',15,50,40,32,.2],['A',45,32,78,68,-.2],['A',82,68,118,32,.2],['A',122,32,158,68,-.2],['P',12,55],['T',6,8,'bounce down, tap up, weave the cones'],['N']],
+ relay:[['K',40,20],['K',40,50],['K',40,80],['P',170,20],['P',170,50],['P',170,80],['A',160,17,46,17],['A',46,23,160,23],['A',160,47,46,47],['A',46,53,160,53],['A',160,77,46,77],['A',46,83,160,83],['T',6,8,'ball on the strings, round the cone and back'],['N']],
+ toss:[['P',60,25],['P',140,25],['P',60,75],['P',140,75],['A',68,22,132,22,-.3],['A',68,72,132,72,-.3],['T',6,96,'first pair to 10 catches'],['N']],
+ coachrally:[['C',40,50],['B',28,72],['P',160,50],['A',48,48,152,48,-.25],['A',152,52,48,52,-.25],['P',178,22],['P',178,78],['T',120,96,'others shadow-swing']],
+ hoopfh:[['H',45,20],['H',45,50],['H',45,80],['P',165,20,'FH'],['P',165,50,'FH'],['P',165,80,'FH'],['A',157,20,52,20,-.15],['A',157,50,52,50,-.15],['A',157,80,52,80,-.15],['B',188,10]],
+ hoopbh:[['H',45,20],['H',45,50],['H',45,80],['P',165,20,'BH'],['P',165,50,'BH'],['P',165,80,'BH'],['A',157,20,52,20,-.15],['A',157,50,52,50,-.15],['A',157,80,52,80,-.15],['B',188,10]],
+ feed:[['C',35,50],['B',22,70],['P',160,50],['A',43,50,152,50,-.15],['Z',150,30,36,40,''],['T',120,96,'10 in a row from the feed']],
+ coop:[['P',40,25],['P',160,25],['P',40,75],['P',160,75],['A',48,23,152,23,-.3],['A',152,27,48,27,-.3],['A',48,73,152,73,-.3],['A',152,77,48,77,-.3],['T',80,54,'count hits']],
+ deep:[['P',40,50],['P',160,50],['Z',2,4,36,92,'DEEP'],['Z',162,4,36,92,'DEEP'],['A',48,48,152,48,-.3],['A',152,52,48,52,-.3]],
+ lr:[['C',20,50],['B',20,70],['Z',30,8,40,22,'LEFT'],['Z',30,70,40,22,'RIGHT'],['P',160,50],['A',152,46,68,22],['A',152,54,68,78]],
+ ctrlfh:[['C',82,50],['B',70,64],['Z',4,6,42,24,'LINE'],['Z',4,70,42,24,'CROSS'],['P',168,22,'FH'],['A',160,22,48,18],['A',160,24,48,82]],
+ ctrlbh:[['C',82,50],['B',70,36],['Z',4,6,42,24,'CROSS'],['Z',4,70,42,24,'LINE'],['P',168,78,'BH'],['A',160,78,48,82],['A',160,76,48,18]],
+ open:[['P',40,25],['C',160,50],['Z',4,52,60,42,'OPEN SPACE'],['A',152,52,40,72],['T',70,10,'points only into the open space']],
+ m3:[['C',28,50],['B',28,70],['K',62,18],['K',62,82],['P',164,50],['S',164,14,1,'FH'],['S',136,40,2,'BH'],['S',172,88,3,'BH'],['A',164,44,164,20],['A',158,48,142,42],['A',166,56,171,82],['H',190,50]],
+ m4:[['C',28,50],['B',28,70],['K',62,18],['K',62,82],['P',164,50],['S',164,14,1,'FH'],['S',136,40,2,'BH'],['S',172,88,3,'BH'],['S',118,14,4,'FH'],['A',164,44,164,20],['A',158,48,142,42],['A',166,56,171,82],['A',158,46,123,18],['H',190,50]],
+ m4b:[['C',28,50],['B',28,70],['K',62,18],['K',62,82],['P',156,50],['S',176,14,1,'FH'],['S',176,86,2,'BH'],['S',126,14,3,'FH'],['S',130,72,4,'BH'],['A',162,46,172,20],['A',162,54,172,80],['A',150,46,131,20],['A',150,54,134,68],['H',190,50]],
+ allcourt:[['C',30,50],['B',30,70],['S',178,22,1,'baseline'],['S',150,80,2,'mid-court'],['S',120,40,3,'net'],['A',176,30,153,72,0,'s'],['A',146,74,124,46,0,'s'],['P',190,90]],
+ recover:[['C',30,50],['B',30,70],['P',172,50],['S',172,12,1,''],['S',172,88,2,''],['A',172,44,172,18,0,'s'],['A',172,56,172,82,0,'s'],['Z',158,40,28,20,'middle']],
+ throw:[['P',170,30],['P',170,70],['H',60,30],['H',60,70],['A',162,26,66,26,-.35],['A',162,66,66,66,-.35],['T',110,96,'overarm throw, elbow up']],
+ tossc:[['P',172,20],['P',172,50],['P',172,80],['H',158,20],['H',158,50],['H',158,80],['B',190,8],['T',6,8,'toss lands in the circle'],['N']],
+ tossw:[['P',165,20],['P',165,50],['P',165,80],['W'],['A',172,20,190,14,-.3],['A',172,50,190,44,-.3],['A',172,80,190,74,-.3],['T',6,8,'racket held up, toss to the wall height'],['N']],
+ serve:[['P',184,64],['P',184,32],['B',190,88],['L'],['H',72,26],['H',72,74],['X',84,30],['A',178,62,78,30,.08],['A',178,34,78,72,-.08]],
+ bucket:[['P',184,64],['L'],['X',76,30],['X',76,70],['A',178,62,80,34,.08],['T',6,96,'serve into the bucket']],
+ signal:[['P',184,30],['P',184,64],['C',150,90],['L'],['Z',50,8,48,40,''],['Z',50,52,48,40,''],['A',178,64,72,28,.08],['T',6,96,'serve on the coach\'s signal']],
+ sret:[['P',184,70,'S'],['P',14,24,'R'],['L'],['A',178,68,70,30,.08],['A',20,28,170,62,.12],['B',192,92]],
+ catchv:[['C',30,50],['B',30,70],['P',112,50],['A',38,48,105,44,-.2],['T',118,30,'catch, then racket'],['T',6,96,'player close to the net']],
+ volley:[['C',30,50],['B',30,70],['P',114,50],['A',38,48,107,36],['A',38,52,107,64],['Z',4,4,40,20,'TARGET'],['Z',4,76,40,20,'TARGET'],['T',120,36,'step in']],
+ vgame:[['P',84,30],['P',84,70],['P',116,30],['P',116,70],['A',90,30,110,30],['A',110,70,90,70],['Z',88,4,24,92,''],['T',6,96,'closer to the net wins more']],
+ svoll:[['C',30,50],['B',30,70],['S',180,50,1,'baseline'],['S',150,50,2,'short ball'],['S',118,50,3,'volley'],['A',172,50,158,50,0,'s'],['A',142,50,126,50,0,'s'],['P',190,88]],
+ lob:[['C',36,30],['B',22,30],['P',130,55],['A',44,28,126,48,-.6],['A',124,58,46,84,0,'r'],['Z',4,70,60,24,'SMASH TARGET']],
+ ssp:[['P',40,50],['P',160,50],['A',48,52,152,52,-.2],['T',6,96,'every point starts with a serve']],
+ points:[['P',30,50],['P',170,50],['A',38,48,162,48,-.25],['T',6,96,'tiebreak to 7, rotate opponents']],
+ king:[['P',30,50,'K'],['P',170,50],['P',186,24],['P',186,76],['A',38,48,162,48,-.25],['T',6,96,'winner stays, challenger serves']],
+ doubles:[['P',30,25],['P',70,75],['P',130,75],['P',170,25],['A',38,27,162,27,-.2],['T',6,96,'doubles tiebreak']],
+ orange:[['O'],['P',18,50],['P',182,50],['A',26,48,174,48,-.25],['Q',110,30],['Q',90,70],['T',6,96,'3/4 court, orange ball']],
+ own:[['P',40,50],['C',160,50],['A',48,48,152,48,-.2]]
+};
+const L=[
+['dyn','Dynamic warmup','warm',['warmup'],10,'lines','Balance',['all'],'Cones, 3 lines','Whole squad',
+ 'Players in three lines on the baseline, a cone 8-10 m out for each line.',
+ ['Skips out, jog back.','Side shuffles facing the net, both directions.','Animal walks: bear, crab, frog jumps.','Finish with 3 quick sprints to the cone.'],
+ 'Light feet, stay on your toes.','Walk the animal moves first, no racket.','Add a ball to carry on the strings.'],
+['react','Reaction head, shoulders, knees, toes','warm',['warmup'],10,'react','Reaction speed',['all'],'Cones','Whole squad',
+ 'Players spread on the court, each beside a cone, facing the coach.',
+ ['Coach calls a body part, players touch it fast.','Coach calls "cone", players touch the cone.','Coach says a word and does a different action: players follow the word.','Winner of each round leads the next call.'],
+ 'Listen first, move fast.','Coach shows the action with the call.','Call two in a row: "knees, cone".'],
+['dribble','Dribbling & tapping','warm',['warmup'],10,'dribble','Coordination',['stroke'],'Cones, 1 ball each','Whole squad',
+ 'One ball per player, a row of cones across the court.',
+ ['Bounce the ball down with the racket, standing still.','Tap it up on the strings, 10 in a row.','Walk the cones while bouncing down.','Alternate: one down, one up.'],
+ 'Soft hands, racket face flat.','Catch after every bounce.','Use the other side of the racket each tap.'],
+['relay','Balance ball on racket relay','warm',['warmup'],10,'relay','Balance',['stroke'],'Cones, 1 ball per team','Teams of 3-4',
+ 'Teams in lines on the baseline, a cone for each team at the net.',
+ ['First player carries the ball on the strings round the cone and back.','Hand the ball to the next player.','Ball drops: stop, put it back, carry on.','First team finished sits down.'],
+ 'Walk tall, eyes on the ball.','Hold the racket at the throat.','Edge of the racket, or walk backwards.'],
+['tossc2','Toss-and-catch races','warm',['warmup','gameplay'],10,'toss','Coordination',['serve'],'1 ball per pair','Pairs',
+ 'Partners 3 m apart, one ball per pair.',
+ ['Underhand toss, catch with one hand.','Count catches out loud.','First pair to 10 wins; step back one big step.','Swap to the other hand.'],
+ 'Straight arm on the toss.','Two-hand catch.','Catch after one bounce off the racket.'],
+['crally','Rallying with coaches','warm',['warmup'],10,'coachrally','Coordination',['stroke','all'],'Basket','Groups of 4-5',
+ 'Coach on one side of a mini-court; players in a short line on the other.',
+ ['Coach rallies with one player at a time, 3-5 balls each.','Waiting players shadow-swing beside the line.','Rotate after a miss or 5 hits.'],
+ 'Ready position after every hit.','Coach feeds instead of rallies.','Count the group\'s total hits.'],
+['hoopfh','Drop-hit forehand into hoop','stroke',['drill1','drill2'],15,'hoopfh','Balance',['stroke'],'Hoops, basket','Lines of 2-3',
+ 'A hoop 4-6 m away for each line; each player has a ball.',
+ ['Side-on, drop the ball, let it bounce.','Hit low to high into the hoop.','Score a point per hoop hit.','After 3 points, move the hoop back.'],
+ 'Side-on, swing low to high, finish over the shoulder.','Hoop closer, a bigger target.','Coach feed instead of a drop.'],
+['hoopbh','Drop-hit backhand into hoop','stroke',['drill1','drill2'],15,'hoopbh','Balance',['stroke'],'Hoops, basket','Lines of 2-3',
+ 'As the forehand version, backhand side.',
+ ['Turn the shoulders, drop the ball.','Two hands on the racket for the swing.','Point per hoop hit; move it back after 3.'],
+ 'Turn early, both hands swing up.','Hoop closer.','Fed ball from the coach.'],
+['feed','Forehand / backhand from coach feed - 10 in a row','stroke',['drill1','drill2'],15,'feed','Balance',['stroke'],'Basket, target zone','Lines of 3',
+ 'Coach feeds from the basket; a deep target zone on the player\'s side marks the goal.',
+ ['Coach feeds 10 balls to one stroke.','Player counts balls over the net and in.','Rotate; the group tries to beat its best total.'],
+ 'Contact in front, finish high.','Feed from close, slower ball.','Feed alternates FH/BH.'],
+['coop','Cooperative rally - count hits','stroke',['drill1','drill2','gameplay'],15,'coop','Coordination',['stroke','rally'],'Mini-courts','Pairs',
+ 'Pairs on a mini-court, or player with coach.',
+ ['Rally together and count every hit.','Ball out or two bounces: start again from 0.','Write the pair\'s best on the whiteboard.'],
+ 'Height over the net, consistency over power.','Coach as partner.','Forehand only, then backhand only.'],
+['deep','Rally into the deep zone','stroke',['drill1','drill2'],15,'deep','Coordination',['stroke','rally'],'Throw-down lines','Pairs',
+ 'A deep zone marked 2 m inside each baseline.',
+ ['Cooperative rally.','Ball in the deep zone = 2 points, elsewhere 1.','Play to 15, swap partners.'],
+ 'Hit up, over the coach\'s raised racket.','Bigger deep zone.','Only deep-zone balls count.'],
+['lr','Rally to left / right cones','control',['drill1','drill2','gameplay'],15,'lr','Coordination',['control','rally'],'Cones or zones','Lines of 3',
+ 'Two target zones, left and right, on the coach\'s side.',
+ ['Coach calls "left" or "right" before each feed.','Player hits to the called zone.','Later: player calls the side before hitting.'],
+ 'Turn early, point the front shoulder at the target.','Wider zones.','Call after the bounce.'],
+['ctrlfh','Forehand control - cross & line','control',['drill1','drill2'],15,'ctrlfh','Coordination',['control'],'Basket, 2 zones','Lines of 3',
+ 'Cross-court and down-the-line zones; coach feeds to the forehand.',
+ ['5 balls cross, 5 balls line.','Player calls the target before hitting.','Count balls in the called zone.'],
+ 'Contact in front, follow through to the target.','Cross only.','Coach calls the target late.'],
+['ctrlbh','Backhand control - cross & line','control',['drill1','drill2'],15,'ctrlbh','Coordination',['control'],'Basket, 2 zones','Lines of 3',
+ 'As the forehand version, fed to the backhand.',
+ ['5 cross, 5 line.','Call the target first.','Count balls in.'],
+ 'Turn the shoulders, finish toward the target.','Cross only.','Late call.'],
+['m3','FH/BH moving drill (FL-BS-BL)','move',['drill1','drill2'],15,'m3','Agility',['move'],'Basket, cones','Lines of 3',
+ 'Coach feeds from the basket to three spots in order: forehand long, backhand short, backhand long.',
+ ['Player starts in the middle (Q).','Split step on each feed, move, hit, recover.','3 balls, then the next player.','Rotate 4 rounds.'],
+ 'Split step on the feed, small steps to set up, recover to the middle.','Slower feeds, one spot at a time.','Shorter rest, random order.'],
+['m4','FH/BH moving drill + drop shot','move',['drill1','drill2'],15,'m4','Agility',['move'],'Basket, cones','Lines of 3',
+ 'The three-spot drill plus a short ball to run in for.',
+ ['FL, BS, BL as before.','4th feed is short: run in, hit, back out.','Rotate.'],
+ 'Run in on the short ball, small steps before you hit.','Short ball with two bounces allowed.','Short ball first, random order.'],
+['m4b','FH/BH moving drill - 4 points','move',['drill1','drill2'],15,'m4b','Agility',['move'],'Basket','Lines of 3',
+ 'Four spots: two deep corners, two mid-court.',
+ ['Feeds to 1-2-3-4.','Recover through the middle each time.','Rotate.'],
+ 'Recover to the middle after every shot.','Three spots.','Feed faster, two rounds in a row.'],
+['allc','All-court movement: baseline, mid-court, net','move',['drill1','drill2'],15,'allcourt','Court awareness',['allcourt','net'],'Basket','Lines of 3',
+ 'Feeds take the player from the baseline to mid-court to the net.',
+ ['Baseline ball.','Mid-court ball, keep moving forward.','Volley at the net.','Walk back, next player.'],
+ 'Keep moving forward, split step before each ball.','Two balls only.','Finish with a smash.'],
+['recover','Recover to the middle','move',['drill1','drill2'],15,'recover','Court awareness',['allcourt','move'],'Basket, cone','Lines of 3',
+ 'A cone in the middle of the baseline; feeds alternate wide.',
+ ['Wide forehand, touch the middle cone.','Wide backhand, touch the cone.','6 balls, rotate.'],
+ 'Hit and come back.','Walk-through feed.','Feed before they reach the cone.'],
+['throw','Overarm throw into hoop','serve',['drill1','drill2'],10,'throw','Reaction speed',['serve'],'Hoops, soft balls','Lines of 2',
+ 'Hoops placed in the service box over the net.',
+ ['Side-on, throw overarm into the hoop.','Point per hoop.','Step back after 3 points.'],
+ 'Elbow up, throw up and out.','Closer to the net.','Throw with the non-dominant hand too.'],
+['tossc','Serve toss on circle','serve',['drill1','drill2','gameplay'],10,'tossc','Reaction speed',['serve'],'Hoops','Lines of 3',
+ 'A hoop in front of each player\'s front foot.',
+ ['Toss and let the ball land in the hoop.','10 tosses, count the ones in.','Then toss and catch at the top.'],
+ 'Straight tossing arm, release at eye height.','Toss and catch only.','Racket up while tossing.'],
+['tossw','Serve toss on wall, holding the racket','serve',['drill1','drill2'],10,'tossw','Reaction speed',['serve'],'Wall or fence','Lines of 3',
+ 'Players side-on to a wall, racket held up in the trophy position.',
+ ['Toss so the ball touches the wall at racket height.','Keep the racket arm up.','10 tosses.'],
+ 'Toss up beside the racket, not behind.','Wall mark lower.','Tap the ball against the wall with the racket.'],
+['servet','Serve full motion into targets','serve',['drill1','drill2','gameplay'],15,'serve','Reaction speed',['serve'],'Hoops, bucket','Lines of 2',
+ 'Hoops and a bucket in the service boxes; players serve deuce and ad.',
+ ['5 serves deuce side, 5 ad side.','Hoop = 1 point, bucket = 3.','Move to the baseline once comfortable.'],
+ 'Toss, reach, hit up. Same routine every serve.','Serve from the service line.','Call the target first.'],
+['signal','Quick serve after coach\'s signal','serve',['drill1','drill2'],10,'signal','Reaction speed',['serve'],'Zones','Lines of 2',
+ 'Players wait in ready position; the coach gives a signal.',
+ ['On the signal, serve straight away.','Fastest good serve wins the round.','Rotate.'],
+ 'Fast routine, no rushed toss.','No time pressure.','Coach calls the box with the signal.'],
+['bucket','Serve into bucket','serve',['drill1','drill2'],15,'bucket','Reaction speed',['serve'],'Buckets','Lines of 2',
+ 'Buckets in the corners of the service box.',
+ ['Each player has 10 serves.','Bucket hit = team point.','Team target set before starting.'],
+ 'Same toss every time.','Larger target (hoop).','Second serve only.'],
+['sret','Serve & return','serve',['drill2','gameplay'],15,'sret','Integration',['serve','match'],'Mini-courts','Pairs',
+ 'One serves, the other returns; play out the rally.',
+ ['Server has 2 serves.','Return in = 1 point, rally continues.','Swap after 5 points.'],
+ 'Returner: ready position, short backswing.','No second shot after the return.','Return to a target.'],
+['catchv','Catch-volley','net',['drill1','drill2'],10,'catchv','Court awareness',['net'],'Basket','Lines of 3',
+ 'Player close to the net; coach feeds soft balls.',
+ ['Catch the ball in front with the hand.','Then with the racket: block it back.','Rotate after 6 balls.'],
+ 'Catch it in front, no swing.','Bigger, slower feed.','Feed alternates sides.'],
+['volley','Volley step-in from coach feed','net',['drill1','drill2'],15,'volley','Court awareness',['net'],'Basket, targets','Lines of 3',
+ 'Player at the net, coach feeds forehand and backhand volleys.',
+ ['Step in with the opposite foot.','Block the ball to the target.','6 balls each, rotate.'],
+ 'Racket up in front, step in, no swing.','Catch-volley first.','Feeds faster and lower.'],
+['vtarget','FH/BH volley to targets','net',['drill1','drill2'],15,'volley','Court awareness',['net'],'Basket, 2 targets','Lines of 3',
+ 'Two targets deep in the corners.',
+ ['Coach calls the target.','Volley to it.','Point per target hit.'],
+ 'Short punch, point the strings at the target.','One target.','Late call.'],
+['vgame','Volley game at the net','net',['gameplay'],10,'vgame','Court awareness',['net'],'Mini-courts','Pairs',
+ 'Pairs volleying across the net, close in.',
+ ['Volley rally, no bounces.','Point won from closer to the net counts double.','Play to 7.'],
+ 'Close the net, punch, recover.','One bounce allowed.','Doubles volley game.'],
+['svoll','Rally, short ball, step in and volley','net',['drill1','drill2'],15,'svoll','Integration',['net','allcourt','rally'],'Basket','Lines of 3',
+ 'Rally from the baseline; on the short ball, move in and finish at the net.',
+ ['Baseline ball.','Short ball: step in and hit.','Volley the next ball.'],
+ 'See the short ball, move forward, split step at the net.','Coach feeds all three.','Live: play the point out.'],
+['lob','Lob-and-smash','net',['drill1','drill2'],15,'lob','Integration',['net'],'Basket, target zone','Lines of 3',
+ 'Coach lobs; player smashes into a target zone.',
+ ['Turn side-on.','Point at the ball with the free hand.','Smash down to the target.'],
+ 'Turn side-on, point at the ball.','Catch the lob first.','Lob from deeper.'],
+['open','Hit to open space game','game',['gameplay'],10,'open','Coordination',['stroke','control','rally'],'Mini-courts','Player vs coach / pairs',
+ 'Points count only when the ball lands away from the opponent.',
+ ['Rally starts with a feed.','Coach shouts "open!" when the court is open.','Point for a winner into the open space.'],
+ 'Look where the opponent is, then hit away.','Coach stands still.','Opponent moves to cover.'],
+['ssp','Serve-start points','game',['gameplay'],10,'ssp','Integration',['serve','match'],'Mini-courts','Pairs',
+ 'Short points that always start with a serve.',
+ ['Server has 2 serves.','Play the point.','Rotate server every 2 points.'],
+ 'Same routine every serve.','Underarm serve allowed.','Only one serve.'],
+['live','Live points - tiebreaks','game',['gameplay'],20,'points','Integration',['match','rally','all'],'Mini-courts','Pairs',
+ 'Tiebreaks to 7, rotate opponents.',
+ ['Play a tiebreak to 7.','Winners move up a court, losers down.','Record results.'],
+ 'Play the week\'s theme inside the points.','Coach feeds to start each point.','Win by 2.'],
+['king','King of the court','game',['gameplay'],20,'king','Integration',['match','rally','all'],'1 court','Group of 4-6',
+ 'The king holds one side; challengers queue on the other.',
+ ['Challenger serves, one point.','Win: you become king.','A king scores a point each point held.'],
+ 'Play smart: in the court first.','Coach starts each point.','Kings must win 2 in a row.'],
+['dbl','Doubles live points tiebreak','game',['gameplay'],10,'doubles','Court awareness',['match','net'],'1 court','Teams of 2',
+ 'Doubles tiebreak to 7.',
+ ['Serve rotation as in a tiebreak.','Net player tries to volley.','Change partners each tiebreak.'],
+ 'Talk to your partner, cover your side.','Coach feeds.','Points on volleys count double.'],
+['orally','Orange-ball rally on the 3/4 court','game',['drill1','drill2','gameplay'],15,'orange','Integration',['orange'],'Orange balls, 3/4 court','Pairs',
+ 'Same rally drills with orange balls on the bigger court, preparing the move to U10.',
+ ['Cooperative rally with orange balls.','Then live points on the 3/4 court.','Serve from the bigger baseline.'],
+ 'Longer swing, more net clearance.','Red ball on the 3/4 court first.','Orange live points to 7.']
+].map(a=>({id:a[0],name:a[1],cat:a[2],blocks:a[3],min:a[4],dia:a[5],move:a[6],tags:a[7],equip:a[8],players:a[9],setup:a[10],steps:a[11],cue:a[12],easier:a[13],harder:a[14]}));
+const BYID=Object.fromEntries(L.map(d=>[d.id,d]));
+function svg(key,big){
+ const els=D[key]||D.own;const net=!els.some(e=>e[0]==='N');
+ const o=[`<svg viewBox="0 0 200 100" role="img" aria-label="court diagram"><defs><marker id="ah${big?'b':''}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#13202e"/></marker><marker id="aw${big?'b':''}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#fff"/></marker></defs><rect width="200" height="100" fill="#2a6db5"/><rect x="2" y="2" width="196" height="96" fill="none" stroke="#fff" stroke-width="1.2"/>`];
+ if(net)o.push('<line x1="100" y1="0" x2="100" y2="100" stroke="#fff" stroke-width="2"/><line x1="100" y1="0" x2="100" y2="100" stroke="#13202e" stroke-width=".6" stroke-dasharray="2 1.5"/>');
+ const m=`url(#ah${big?'b':''})`,mw=`url(#aw${big?'b':''})`;
+ for(const e of els){const t=e[0];
+  if(t==='L')o.push('<path d="M100 50H40M40 2V98" stroke="#fff" stroke-width="1" fill="none"/>');
+  else if(t==='W')o.push('<rect x="193" y="2" width="5" height="96" fill="#55606b"/>');
+  else if(t==='O')o.push('<rect x="14" y="12" width="172" height="76" fill="none" stroke="#f6a623" stroke-width="1.4" stroke-dasharray="4 3"/>');
+  else if(t==='Z')o.push(`<rect x="${e[1]}" y="${e[2]}" width="${e[3]}" height="${e[4]}" rx="2" fill="#fff6cc" fill-opacity=".85" stroke="#c9a100" stroke-dasharray="3 2" stroke-width=".7"/>`+(e[5]?`<text x="${e[1]+e[3]/2}" y="${e[2]+e[4]/2+2.5}" text-anchor="middle" font-size="7" font-weight="600" fill="#7a5c00">${esc(e[5])}</text>`:''));
+ }
+ for(const e of els){const t=e[0];
+  if(t==='A'){const[x1,y1,x2,y2,r=0,st='d']=e.slice(1);const mx=(x1+x2)/2-(y2-y1)*r,my=(y1+y2)/2+(x2-x1)*r;const col=st==='r'?'#e0412b':st==='s'?'#fff':'#13202e';o.push(`<path d="M${x1} ${y1}Q${mx} ${my} ${x2} ${y2}" fill="none" stroke="${col}" stroke-width="1.1" ${st==='d'?'stroke-dasharray="3 2"':''} marker-end="${st==='s'?mw:m}"/>`)}
+ }
+ for(const e of els){const t=e[0];const[x,y]=[e[1],e[2]];
+  if(t==='P'||t==='C'){o.push(`<circle cx="${x}" cy="${y}" r="5.5" fill="${t==='C'?'#e07a1f':'#13325a'}" stroke="#fff" stroke-width=".8"/><text x="${x}" y="${y+2.3}" text-anchor="middle" font-size="6.2" font-weight="700" fill="#fff">${t==='C'?'C':'P'}</text>`);if(e[3])o.push(`<text x="${x+8}" y="${y+2.3}" font-size="6.5" font-weight="700" fill="#fff">${esc(e[3])}</text>`)}
+  else if(t==='B')o.push(`<circle cx="${x}" cy="${y}" r="6" fill="#fff" stroke="#2e7d32" stroke-width="1"/><circle cx="${x-2}" cy="${y+1}" r="1.8" fill="#d9ec3c"/><circle cx="${x+2}" cy="${y+1}" r="1.8" fill="#d9ec3c"/><circle cx="${x}" cy="${y-2}" r="1.8" fill="#d9ec3c"/>`);
+  else if(t==='K')o.push(`<path d="M${x} ${y-4}L${x+3.6} ${y+3}L${x-3.6} ${y+3}Z" fill="#e0412b" stroke="#7a1a0e" stroke-width=".4"/>`);
+  else if(t==='H')o.push(`<circle cx="${x}" cy="${y}" r="6" fill="none" stroke="#fff" stroke-width="1.4"/>`);
+  else if(t==='X')o.push(`<rect x="${x-3.5}" y="${y-3.5}" width="7" height="7" rx="1" fill="#9aa4ad" stroke="#13202e" stroke-width=".5"/>`);
+  else if(t==='Q')o.push(`<circle cx="${x}" cy="${y}" r="2.2" fill="#f6a623"/>`);
+  else if(t==='S'){o.push(`<circle cx="${x}" cy="${y}" r="5" fill="#d9ec3c" stroke="#7a8a00" stroke-width=".6"/><text x="${x}" y="${y+2.2}" text-anchor="middle" font-size="6.2" font-weight="700" fill="#13202e">${e[3]}</text>`);if(e[4])o.push(`<text x="${x-8}" y="${y+2.3}" text-anchor="end" font-size="6" font-weight="700" fill="#fff">${esc(e[4])}</text>`)}
+  else if(t==='T')o.push(`<text x="${x}" y="${y}" font-size="6.2" font-style="italic" fill="#fff">${esc(e[3])}</text>`);
+ }
+ o.push('</svg>');return o.join('');
+}
+return{BLOCKS,CATS,FOCUS,MOVES,L,BYID,svg};
+})();
+/* ---- Session planner (drill library + plan builder) ---- */
+const PNB=PN.BLOCKS,pnG=id=>document.getElementById(id);
+let PL={name:"",team:"",week:"",focus:"move",focus2:"serve",notes:"",blocks:{warmup:[],drill1:[],drill2:[],gameplay:[]},catF:"all",blockF:"all",q:"",editId:null,msg:""};
+const pnOwn=v=>({id:v.id,name:v.name||"Untitled drill",cat:"own",blocks:(v.blocks&&v.blocks.length?v.blocks:["drill1"]),min:+v.min||15,dia:"own",move:v.move||"",tags:[v.cat||""],equip:v.equip||"-",players:v.players||"-",setup:v.setup||"",steps:v.steps||[],cue:v.cue||"",easier:"",harder:""});
+const pnAll=()=>PN.L.concat((S.drills||[]).map(pnOwn));
+const pnDrill=id=>PN.BYID[id]||pnAll().find(d=>d.id===id);
+const pnBmin=k=>PL.blocks[k].reduce((a,i)=>a+i.min,0),pnTotal=()=>PNB.reduce((s,b)=>s+pnBmin(b.k),0);
+const pnPlanTotal=p=>Array.isArray(p.blocks)?p.blocks.reduce((a,b)=>a+(+b.min||0),0):PNB.reduce((s,b)=>s+(p.blocks[b.k]||[]).reduce((a,i)=>a+i.min,0),0);
+const pnStrip=()=>{const t=pnTotal();return `<div class="pn-strip">${PNB.map(b=>{const m=pnBmin(b.k);return `<div class="pn-seg" style="--c:${b.c};flex:${Math.max(m,8)} 1 0;${m?"":"opacity:.55"}"><b>${b.n}</b>${m} min</div>`}).join("")}</div><div class="pn-sum"><b class="${t===90?"ok":"warn"}">${t} / 90 min</b> <small style="display:inline">${t===90?"Fills the 90 minutes.":t<90?(90-t)+" min still to plan.":(t-90)+" min over: trim a drill."}</small></div>`};
+const pnBlocks=()=>PNB.map(b=>{const it=PL.blocks[b.k];return `<div class="pn-blk"><div class="pn-bh" style="--c:${b.c}"><b>${b.n}</b><small style="display:inline">${pnBmin(b.k)} min · usual ${b.t}</small></div>${it.length?it.map((i,n)=>{const d=pnDrill(i.id);return `<div class="pn-it pn-bld"><span class="pn-th" data-a="pnOpen" data-id="${esc(i.id)}">${d?PN.svg(d.dia):""}</span><div data-a="pnOpen" data-id="${esc(i.id)}"><b>${esc(d?d.name:"Removed drill")}</b><small>${esc(d?d.move:"")}</small></div><div class="pn-step"><span class="pn-mv"><button data-a="pnMv" data-b="${b.k}" data-n="${n}" data-d="-1" aria-label="move up">↑</button><button data-a="pnMv" data-b="${b.k}" data-n="${n}" data-d="1" aria-label="move down">↓</button></span><span class="pn-tm"><button data-a="pnMin" data-b="${b.k}" data-n="${n}" data-d="-5" aria-label="less time">−</button><span>${i.min}′</span><button data-a="pnMin" data-b="${b.k}" data-n="${n}" data-d="5" aria-label="more time">+</button></span><button class="pn-x" data-a="pnRm" data-b="${b.k}" data-n="${n}" aria-label="remove">×</button></div></div>`}).join(""):`<div class="pn-emp">Empty. Pick a drill from the library below, or press Suggest drills.</div>`}</div>`}).join("");
+function pnLib(){
+  const all=pnAll(),q=norm(PL.q).trim(),has=PL.catF;
+  const match=d=>(PL.catF==="all"||d.cat===PL.catF)&&(PL.blockF==="all"||d.blocks.includes(PL.blockF))&&(!q||norm([d.name,d.setup,d.cue,d.equip,(d.steps||[]).join(" ")].join(" ")).includes(q));
+  const cats=PN.CATS.filter(c=>c[0]!=="own"||(S.drills||[]).length);
+  let h=`<div class="pn-chips">${[["all","All"]].concat(cats).map(([k,n])=>`<button class="pn-chip${PL.catF===k?" on":""}" data-a="pnCat" data-c="${k}">${n} <i>${all.filter(d=>k==="all"||d.cat===k).length}</i></button>`).join("")}</div><div class="pn-chips">${[["all","Any block"]].concat(PNB.map(b=>[b.k,b.n])).map(([k,n])=>`<button class="pn-chip${PL.blockF===k?" on":""}" data-a="pnBlk" data-f="${k}">${n}</button>`).join("")}</div>`;
+  const groups=cats.map(([k,n])=>[k,n,all.filter(d=>d.cat===k&&match(d))]).filter(g=>g[2].length);
+  return h+(groups.length?groups.map(([k,n,ds])=>`<h3>${n} <small style="display:inline">${ds.length}</small></h3><div class="pn-grid">${ds.map(d=>`<button class="pn-card" data-a="pnOpen" data-id="${esc(d.id)}">${PN.svg(d.dia)}<b>${esc(d.name)}</b><small>${d.min} min · ${esc(d.move)}</small></button>`).join("")}</div>`).join(""):`<p class="empty">No drills match.</p>`);
+}
+function plannerTab(){
+  const tm=teams(),saved=S.plans.slice().sort((a,b)=>(b.savedAt||0)-(a.savedAt||0));
+  return `<h1>Planner</h1><div class="card"><input id="pnname" dir="auto" placeholder="Plan name (e.g. WK14 - FH/BH moving + serve)" value="${esc(PL.name)}"><div class="two"><label class="pn-l">Team<select data-f="pnteam"><option value="">Any team</option>${tm.map(t=>`<option ${t===PL.team?"selected":""}>${esc(t)}</option>`).join("")}</select></label><label class="pn-l">Week<input id="pnweek" type="number" min="1" max="52" inputmode="numeric" value="${esc(PL.week)}"></label></div><div class="two"><label class="pn-l">Main focus<select data-f="pnfocus">${PN.FOCUS.map(([k,n])=>`<option value="${k}" ${k===PL.focus?"selected":""}>${n}</option>`).join("")}</select></label><label class="pn-l">Secondary<select data-f="pnfocus2">${PN.FOCUS.map(([k,n])=>`<option value="${k}" ${k===PL.focus2?"selected":""}>${n}</option>`).join("")}</select></label></div>
+  ${pnStrip()}${pnBlocks()}<textarea id="pnnotes" dir="auto" placeholder="Notes: group, courts, what to watch">${esc(PL.notes)}</textarea>
+  <div class="two"><button data-a="pnSuggest">Suggest drills</button><button data-a="pnClear">Clear</button></div><div style="height:8px"></div>
+  <button class="pri" data-a="pnSave">${PL.editId?"Update plan":"Save plan"}</button>${PL.editId?`<div style="height:6px"></div><button data-a="pnSaveNew" style="width:100%">Save as new copy</button>`:""}<div style="height:6px"></div><button data-a="pnCopy" style="width:100%">Copy as text</button><small id="pnmsg">${esc(PL.msg)}</small></div>
+  <h2>Saved plans <span>${saved.length}</span></h2>${saved.length?saved.map(p=>{const leg=Array.isArray(p.blocks);return `<div class="card"><b dir="auto">${esc(p.title)}</b><small>${[p.team,p.week?"WK "+p.week:"",pnPlanTotal(p)+" min",leg?"older plan":""].filter(Boolean).map(esc).join(" · ")}</small>${leg?"":`<button data-a="pnLoad" data-id="${p.id}" style="margin-top:8px">Open in builder</button>`}${delBtn("plan",p.id)}</div>`}).join(""):`<p class="empty">No saved plans yet. Build one above and press Save plan.</p>`}
+  <h2>Drill library</h2><button data-a="pnNewDrill" style="width:100%;margin-bottom:8px">Add your own drill</button><input id="pnq" type="search" dir="auto" placeholder="Search drills, cues, equipment" value="${esc(PL.q)}" autocomplete="off"><div id="pnlib">${pnLib()}</div>`;
+}
+function pnPlanView(plan){
+  if(Array.isArray(plan.blocks))return `<h2>Plan: ${esc(plan.title)}</h2><div class="card">${plan.blocks.map(b=>`<div class="pl"><b>${esc(b.name)}</b> · ${b.min} min<small>${esc(b.desc)}</small></div>`).join("")}</div>`;
+  return `<h2>Plan: ${esc(plan.title)} <span>${pnPlanTotal(plan)} min</span></h2><div class="card">`+PNB.map(b=>{const it=plan.blocks[b.k]||[];if(!it.length)return "";return `<div class="pn-bh" style="--c:${b.c}"><b>${b.n}</b><small style="display:inline">${it.reduce((a,i)=>a+i.min,0)} min</small></div>`+it.map(i=>{const d=pnDrill(i.id);return `<div class="pn-it pn-it2" data-a="pnOpen" data-id="${esc(i.id)}" data-x="v"><span class="pn-th">${d?PN.svg(d.dia):""}</span><div><b>${esc(d?d.name:"Removed drill")}</b><small>${i.min} min${d&&d.move?" · "+esc(d.move):""}</small></div><i>›</i></div>`}).join("")}).join("")+(plan.notes?`<p dir="auto">${esc(plan.notes)}</p>`:"")+`</div>`;
+}
+function pnModal(h){let m=pnG("pnmodal");if(!m){m=document.createElement("div");m.id="pnmodal";document.body.appendChild(m)}m.innerHTML=h}
+const pnClose=()=>pnModal("");
+function pnSnap(){return{title:PL.name.trim()||"Untitled plan",team:PL.team,week:+PL.week||0,focus:PL.focus,focus2:PL.focus2,notes:PL.notes,blocks:JSON.parse(JSON.stringify(PL.blocks)),total:pnTotal(),savedAt:Date.now()}}
+const pnPick=a=>a[Math.floor(Math.random()*a.length)];
+Object.assign(act,{
+  pnNoop(){},pnClose(){pnClose()},
+  pnOpen(d){const x=pnDrill(d.id);if(!x)return;const own=x.cat==="own";
+    pnModal(`<div class="pn-ov" data-a="pnClose"><div class="pn-dlg" data-a="pnNoop"><div class="pn-pic">${PN.svg(x.dia,1)}</div><div class="pn-txt"><button class="pn-cls" data-a="pnClose">Close</button><h2 dir="auto">${esc(x.name)}</h2>
+    <div class="pn-facts"><div>Time<b>${x.min} min</b></div><div>Players<b>${esc(x.players)}</b></div><div>Equipment<b>${esc(x.equip)}</b></div><div>Movement<b>${esc(x.move||"-")}</b></div></div>
+    <h4>Setup</h4><p>${esc(x.setup)}</p><h4>How it runs</h4><ol>${(x.steps||[]).map(s=>`<li>${esc(s)}</li>`).join("")}</ol><h4>Coaching cue</h4><div class="pn-cue">${esc(x.cue)}</div>
+    ${x.easier||x.harder?`<h4>Easier</h4><p>${esc(x.easier||"-")}</p><h4>Harder</h4><p>${esc(x.harder||"-")}</p>`:""}
+    ${d.x==="v"?"":`<h4>Add to the builder</h4><div class="pn-add">${PNB.map(b=>`<button style="border-left:6px solid ${b.c}" data-a="pnAdd" data-b="${b.k}" data-id="${esc(x.id)}">${b.n}${x.blocks.includes(b.k)?"":" *"}</button>`).join("")}</div><small>* not the usual block for this drill</small>`}
+    ${own&&d.x!=="v"?`<button class="del" data-a="pnDelDrill" data-id="${esc(x.id)}">Delete this drill</button>`:""}</div></div></div>`)},
+  pnAdd(d){const x=pnDrill(d.id);if(!x)return;PL.blocks[d.b].push({id:x.id,min:x.min});PL.msg="Added "+x.name+" · session now "+pnTotal()+" min.";pnClose();render()},
+  pnMin(d){const i=PL.blocks[d.b][+d.n];if(i){i.min=Math.max(5,Math.min(60,i.min+ +d.d));render()}},
+  pnMv(d){const bi=PNB.findIndex(x=>x.k===d.b),n=+d.n,dir=+d.d,arr=PL.blocks[d.b],it=arr[n];if(!it)return;
+    if(dir<0){if(n>0){arr[n]=arr[n-1];arr[n-1]=it}else if(bi>0){arr.splice(n,1);PL.blocks[PNB[bi-1].k].push(it)}}
+    else{if(n<arr.length-1){arr[n]=arr[n+1];arr[n+1]=it}else if(bi<PNB.length-1){arr.splice(n,1);PL.blocks[PNB[bi+1].k].unshift(it)}}
+    render()},
+  pnRm(d){PL.blocks[d.b].splice(+d.n,1);render()},
+  pnCat(d){PL.catF=d.c;const el=pnG("pnlib");if(el)el.innerHTML=pnLib()},
+  pnBlk(d){PL.blockF=d.f;const el=pnG("pnlib");if(el)el.innerHTML=pnLib()},
+  pnClear(){PNB.forEach(b=>PL.blocks[b.k]=[]);PL.notes="";PL.editId=null;PL.msg="";render()},
+  pnSuggest(){const f=PL.focus,f2=PL.focus2,all=pnAll(),has=(d,t)=>d.tags.includes(t);
+    const drills=t=>all.filter(d=>(d.blocks.includes("drill1")||d.blocks.includes("drill2"))&&has(d,t));
+    const games=t=>all.filter(d=>d.blocks.includes("gameplay")&&d.cat!=="warm"&&has(d,t)&&!["live","king"].includes(d.id));
+    PL.blocks.warmup=[{id:pnPick(["dyn","react"]),min:10},{id:f==="serve"?"tossc2":pnPick(["crally","dribble","crally"]),min:10}];
+    const map={rally:"control",allcourt:"allcourt",match:"match"};
+    let p1=drills(map[f]||f);if(!p1.length)p1=drills("stroke");const d1=pnPick(p1);PL.blocks.drill1=[{id:d1.id,min:15}];
+    let p2=drills(map[f2]||f2).filter(d=>d.id!==d1.id);if(!p2.length)p2=p1.filter(d=>d.id!==d1.id);if(!p2.length)p2=p1;const d2=pnPick(p2);PL.blocks.drill2=[{id:d2.id,min:15}];
+    const g=games(f).concat(games(f2));
+    PL.blocks.gameplay=f==="match"?[{id:"live",min:20},{id:"king",min:20}]:g.length?[{id:pnPick(g).id,min:10},{id:pnPick(["live","king"]),min:30}]:[{id:"live",min:20},{id:"king",min:20}];
+    PL.msg="Suggested from "+PN.FOCUS.find(x=>x[0]===f)[1]+" + "+PN.FOCUS.find(x=>x[0]===f2)[1]+". Press again for another mix.";render()},
+  pnSave(){const o=pnSnap(),ex=PL.editId&&S.plans.find(p=>p.id===PL.editId);if(ex)Object.assign(ex,o);else{const n=Object.assign({id:uid()},o);S.plans.push(n);PL.editId=n.id}PL.msg="Saved. You can now pick it inside any session.";save();render()},
+  pnSaveNew(){const n=Object.assign({id:uid()},pnSnap());S.plans.push(n);PL.editId=n.id;PL.msg="Saved as a new plan.";save();render()},
+  pnLoad(d){const p=S.plans.find(x=>x.id===d.id);if(!p||Array.isArray(p.blocks))return;PL.name=p.title||"";PL.team=p.team||"";PL.week=p.week||"";PL.focus=p.focus||"move";PL.focus2=p.focus2||"serve";PL.notes=p.notes||"";PNB.forEach(b=>PL.blocks[b.k]=((p.blocks[b.k])||[]).map(i=>({id:String(i.id),min:+i.min||10})));PL.editId=p.id;PL.msg="Opened "+PL.name+".";window.scrollTo(0,0);render()},
+  async pnCopy(){const L=[`${PL.name||"Plan"} - ${PL.team||"Team"}${PL.week?", WK "+PL.week:""} (${pnTotal()} min)`];PNB.forEach(b=>{L.push(b.n+":");PL.blocks[b.k].forEach(i=>{const d=pnDrill(i.id);L.push(`  - ${d?d.name:"Removed drill"} (${i.min} min)`)})});if(PL.notes)L.push("Notes: "+PL.notes);let m;try{await navigator.clipboard.writeText(L.join("\n"));m="Copied. Paste it into WhatsApp."}catch(e){m="Copy is blocked here."}PL.msg=m;const el=pnG("pnmsg");if(el)el.textContent=m},
+  pnNewDrill(){pnModal(`<div class="pn-ov" data-a="pnClose"><div class="pn-dlg" data-a="pnNoop"><div class="pn-txt" style="width:100%"><button class="pn-cls" data-a="pnClose">Close</button><h2>Add your own drill</h2>
+    <input id="dn" dir="auto" placeholder="Drill name"><div class="two"><select id="dc">${PN.CATS.filter(c=>c[0]!=="own").map(([k,n])=>`<option value="${k}">${n}</option>`).join("")}</select><input id="dm" type="number" min="5" max="60" value="15" aria-label="Minutes"></div>
+    <div class="two"><select id="db">${PNB.map(b=>`<option value="${b.k}">${b.n}</option>`).join("")}</select><select id="dv">${PN.MOVES.map(m=>`<option>${m}</option>`).join("")}</select></div>
+    <textarea id="ds" dir="auto" placeholder="Setup"></textarea><textarea id="dst" dir="auto" placeholder="Steps, one per line"></textarea><input id="dq" dir="auto" placeholder="Coaching cue"><div class="two"><input id="de" dir="auto" placeholder="Equipment"><input id="dp" dir="auto" placeholder="Players"></div>
+    <button class="pri" data-a="pnSaveDrill">Save drill</button></div></div></div>`)},
+  pnSaveDrill(){const n=pnG("dn").value.trim();if(!n)return;S.drills=S.drills||[];S.drills.push({id:"own-"+uid(),name:n,cat:pnG("dc").value,min:+pnG("dm").value||15,blocks:[pnG("db").value],move:pnG("dv").value,setup:pnG("ds").value,steps:pnG("dst").value.split("\n").map(s=>s.trim()).filter(Boolean),cue:pnG("dq").value,equip:pnG("de").value,players:pnG("dp").value});save();pnClose();render()},
+  pnDelDrill(d){if(!confirm("Delete this drill from your library?"))return;S.drills=(S.drills||[]).filter(x=>x.id!==d.id);save();pnClose();render()}
+});
+document.addEventListener("change",e=>{const f=e.target.dataset.f;if(f==="pnteam")PL.team=e.target.value;else if(f==="pnfocus")PL.focus=e.target.value;else if(f==="pnfocus2")PL.focus2=e.target.value});
+document.addEventListener("input",e=>{const id=e.target.id;if(id==="pnname")PL.name=e.target.value;else if(id==="pnweek")PL.week=e.target.value;else if(id==="pnnotes")PL.notes=e.target.value;else if(id==="pnq"){PL.q=e.target.value;const el=pnG("pnlib");if(el)el.innerHTML=pnLib()}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")pnClose()});
+document.addEventListener("click",e=>{
+  const n=e.target.closest("nav button");
+  if(n){tab=n.dataset.t;view=null;arm=null;render();return}
+  const t=e.target.closest("[data-a]");if(t&&act[t.dataset.a])act[t.dataset.a](t.dataset);
+});
+document.addEventListener("change",e=>{
+  const f=e.target.dataset.f;if(!f)return;
+  if(f==="evp"){evP=e.target.value;render();return}
+  if(f==="fltS"){fltS=e.target.value;render();return}
+  if(f==="sortby"||f==="sortm"||f==="dashm"){S[f==="sortby"?"sort":f==="sortm"?"sortm":"dashm"]=e.target.value;save();render();return}
+  const s=view&&S.sessions.find(x=>x.id===view.id);if(!s)return;
+  if(f==="sessplan"){s.planId=e.target.value;save();render();return}
+  if(f==="snote")s.notes=e.target.value;
+  else{s.perf[e.target.dataset.id]=s.perf[e.target.dataset.id]||{};s.perf[e.target.dataset.id][f==="rate"?"r":"n"]=e.target.value}
+  save();
+});
+document.addEventListener("input",e=>{if(e.target.id==="eq"){EQ=e.target.value;const pl=evList();if(pl.length&&!pl.some(p=>p.id===evP))evP=pl[0].id;const pos=e.target.selectionStart;render();const i=$("#eq");if(i){i.focus();try{i.setSelectionRange(pos,pos)}catch(_){}}return}if(e.target.id==="qa"){QA=e.target.value;const w=norm(QA).split(/\s+/).filter(Boolean);let n=0;document.querySelectorAll("[data-n]").forEach(c=>{const ok=w.every(t=>c.dataset.n.includes(t));c.style.display=ok?"":"none";if(ok)n++});const m=$("#qae");if(m)m.style.display=n?"none":""}if(e.target.id==="q"){Q=e.target.value;const el=$("#plist");if(el)el.innerHTML=playersList()}});
+booting=false;
+render();
+{const bar=document.createElement("div");bar.style.cssText="text-align:center;font:12px system-ui;opacity:.8;margin:12px 0 90px";
+bar.innerHTML='<div id="stat" style="margin-bottom:6px"></div><button id="bk" style="font:inherit;padding:4px 12px;border-radius:8px;border:1px solid currentColor;background:none;color:inherit;margin:0 4px">Backup</button><button id="rs" style="font:inherit;padding:4px 12px;border-radius:8px;border:1px solid currentColor;background:none;color:inherit;margin:0 4px">Restore</button><br><select id="snp" aria-label="Auto-backups" style="font:inherit;width:auto;max-width:70%;margin:8px 0 0;padding:4px 8px"><option value="">Auto-backups</option></select><button id="sy" style="font:inherit;padding:4px 12px;border-radius:8px;border:1px solid currentColor;background:none;color:inherit;margin:0 4px">Sync</button><button id="so" style="font:inherit;padding:4px 12px;border-radius:8px;border:1px solid currentColor;background:none;color:inherit;margin:0 4px;display:none">Sign out</button><input id="rf" type="file" accept=".json,application/json" hidden>';
+$("#app").after(bar);
+$("#bk").onclick=async()=>{try{const name="coach-notebook-backup-"+today()+".json",file=new File([JSON.stringify(S)],name,{type:"application/json"});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});S.lastBk=today();save();bkCheck();setStat("Backup saved "+today())}else{const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();a.remove();S.lastBk=today();save();bkCheck();setStat("Backup saved "+today())}}catch(e){if(e&&e.name!=="AbortError")setStat("Backup not saved")}};
+$("#snp").onchange=async e=>{const k=e.target.value;if(!k)return;if(!confirm("Replace current data with the backup from "+k.slice(5)+"?")){e.target.value="";return}try{const j=await kv("readonly",s=>s.get(k));const R=JSON.parse(j);if(!R||!Array.isArray(R.players))throw 0;S=Object.assign({players:[],sessions:[],plans:[],evals:[]},R);seedNov();view=null;save();render();setStat("Restored backup "+k.slice(5))}catch(x){setStat("Could not restore that backup")}e.target.value=""};
+const rf=$("#rf");$("#rs").onclick=()=>rf.click();
+rf.onchange=async()=>{try{const f=rf.files[0];if(!f)return;const R=JSON.parse(await f.text());if(!R||!Array.isArray(R.players))throw 0;S=Object.assign({players:[],sessions:[],plans:[],evals:[]},R);seedNov();view=null;save();render()}catch(e){setStat("Restore failed: not a valid backup")}rf.value=""};}
+
+/* ---- weekly backup reminder ---- */
+const daysSince=d=>Math.floor((Date.now()-new Date(d+"T00:00:00").getTime())/864e5);
+function bkCheck(){const b=document.getElementById("bkbn");if(!b)return;const ref=S.lastBk||S.bkStart;if(!ref){S.bkStart=today();save();return}const due=daysSince(ref)>=7&&(!S.bkSnooze||S.bkSnooze<today());b.style.display=due?"flex":"none";if(due)document.getElementById("bkt").textContent=S.lastBk?"Last backup was "+daysSince(S.lastBk)+" days ago.":"You haven't backed up yet."}
+{const b=document.createElement("div");b.id="bkbn";b.style.cssText="display:none;position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:9;align-items:center;gap:8px;background:var(--card);color:var(--tx);border:1px solid var(--ac);border-radius:12px;padding:10px 12px;font-size:14px;box-shadow:0 4px 16px rgba(0,0,0,.18)";
+b.innerHTML='<span id="bkt" style="flex:1"></span><button id="bkgo" style="background:var(--ac);color:#fff;border-color:var(--ac);padding:6px 10px">Back up now</button><button id="bkl" style="padding:6px 10px">Later</button>';
+document.body.appendChild(b);
+$("#bkgo").onclick=()=>$("#bk").click();
+$("#bkl").onclick=()=>{S.bkSnooze=today();save();bkCheck()};
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)bkCheck()});bkCheck()}
+
+/* ---- cloud sync (Supabase): whole-notebook, newest save wins ---- */
+function schedSync(){clearTimeout(syncT);if(sess&&!booting)syncT=setTimeout(sync,2500)}
+async function sbAuth(body,grant){const r=await fetch(SB+"/auth/v1/token?grant_type="+grant,{method:"POST",headers:{apikey:SBK,"Content-Type":"application/json"},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));if(!r.ok||!j.access_token)throw new Error(j.error_description||j.msg||"Sign-in failed");sess={at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000-60000,uid:j.user.id,email:j.user.email};try{localStorage.setItem("coachnb-sb",JSON.stringify(sess))}catch(e){}return sess}
+async function sbToken(){if(!sess)throw new Error("signin");if(Date.now()>sess.exp){try{await sbAuth({refresh_token:sess.rt},"refresh_token")}catch(e){sess=null;try{localStorage.removeItem("coachnb-sb")}catch(x){}syBtn();throw new Error("signin")}}return sess.at}
+async function sbGet(){const t=await sbToken();const r=await fetch(SB+"/rest/v1/coach_state?select=data,updated_at&user_id=eq."+sess.uid,{headers:{apikey:SBK,Authorization:"Bearer "+t}});if(!r.ok)throw new Error("read "+r.status);const a=await r.json();return a[0]||null}
+async function sbPut(){const t=await sbToken();const r=await fetch(SB+"/rest/v1/coach_state?on_conflict=user_id",{method:"POST",headers:{apikey:SBK,Authorization:"Bearer "+t,"Content-Type":"application/json",Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({user_id:sess.uid,data:S,updated_at:new Date().toISOString()})});if(!r.ok)throw new Error("write "+r.status)}
+function syBtn(){const o=document.getElementById("so");if(o)o.style.display=sess?"":"none";const y=document.getElementById("sy");if(y)y.textContent=sess?"Sync now":"Sync"}
+async function sync(){if(!sess||syncing||booting)return;syncing=1;const hm=()=>new Date().toLocaleTimeString("en",{hour:"2-digit",minute:"2-digit"});try{setStat("Syncing…");const row=await sbGet(),rts=row&&row.data&&row.data.ts||0,lts=S.ts||0;
+const empty=!S.players.length&&!S.sessions.length;
+if(row&&Array.isArray(row.data.players)&&(rts>lts||empty)){try{await kv("readwrite",s=>s.put(JSON.stringify(S),"snap-before-sync"))}catch(e){}S=Object.assign({players:[],sessions:[],plans:[],evals:[]},row.data);seedNov();try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}idbSave();view=null;render();setStat("Synced · loaded newer data from cloud · "+hm())}
+else if(empty){setStat("Nothing to sync yet")}
+else if(!row||rts<lts){await sbPut();setStat("Synced · uploaded · "+hm())}
+else setStat("Synced · up to date · "+hm())}catch(e){setStat(e.message==="signin"?"Sign in to sync":"Saved here · will sync when online")}finally{syncing=0}}
+function loginBox(){if(document.getElementById("lgb"))return;const d=document.createElement("div");d.id="lgb";d.style.cssText="position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px";
+d.innerHTML='<form style="background:var(--card);color:var(--tx);border-radius:14px;padding:18px;width:100%;max-width:340px;display:flex;flex-direction:column;gap:10px;font:15px system-ui"><b>Sign in to sync</b><input id="lge" type="email" placeholder="Email" autocomplete="username" style="padding:10px;font:inherit"><input id="lgp" type="password" placeholder="Password" autocomplete="current-password" style="padding:10px;font:inherit"><div id="lgm" style="color:#c0392b;min-height:18px;font-size:13px"></div><div style="display:flex;gap:8px"><button type="submit" style="flex:1;background:var(--ac);color:#fff;border-color:var(--ac);padding:10px">Sign in</button><button type="button" id="lgc" style="padding:10px">Cancel</button></div></form>';
+document.body.appendChild(d);const e=d.querySelector("#lge");try{e.value=localStorage.getItem("coachnb-em")||""}catch(x){}
+d.querySelector("#lgc").onclick=()=>d.remove();
+d.querySelector("form").onsubmit=async ev=>{ev.preventDefault();const m=d.querySelector("#lgm"),em=e.value.trim(),pw=d.querySelector("#lgp").value;m.textContent="Signing in…";try{await sbAuth({email:em,password:pw},"password");try{localStorage.setItem("coachnb-em",em)}catch(x){}d.remove();syBtn();sync()}catch(x){m.textContent=/invalid/i.test(x.message)?"Wrong email or password":x.message}}}
+{const y=$("#sy"),o=$("#so");y.onclick=()=>sess?sync():loginBox();o.onclick=()=>{if(!confirm("Sign out of cloud sync on this device? Your data stays here."))return;sess=null;try{localStorage.removeItem("coachnb-sb")}catch(e){}syBtn();setStat("Signed out · not syncing")};syBtn();
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)sync()});window.addEventListener("online",sync)}
+(async()=>{try{
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
+const j=await kv("readonly",s=>s.get("state"));let R=null;try{R=j&&JSON.parse(j)}catch(e){}
+if(R&&Array.isArray(R.players)&&(R.ts||0)>(S.ts||0)){S=Object.assign({players:[],sessions:[],plans:[],evals:[]},R);seedNov();try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}view=null;render();setStat("Recovered saved data")}
+else{idbSave();setStat("Saved on this phone")}
+refreshSnaps();bkCheck();sync();if(!sess&&!S.players.length)setStat("No data on this device yet. Tap Sync and sign in to load your notebook.");
+}catch(e){setStat("Saved on this phone")}})();
+if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script></body></html>
