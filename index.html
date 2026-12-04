@@ -163,6 +163,11 @@ function playersTab(){
   <input id="pc" placeholder="Parent contact (optional)"><button class="pri" data-a="addP">Add player</button></details>
   <div id="plist">${playersList()}</div>`;
 }
+function mergePlayers(a,k){const A=S.players.find(p=>p.id===a),B=S.players.find(p=>p.id===k);if(!A||!B||a===k)return false;
+  S.sessions.forEach(s=>{if(s.att&&s.att[a]!==undefined){if(s.att[k]===undefined||(s.att[k]==="A"&&s.att[a]!=="A"))s.att[k]=s.att[a];delete s.att[a]}if(s.perf&&s.perf[a]){if(!s.perf[k])s.perf[k]=s.perf[a];delete s.perf[a]}});
+  S.evals.forEach(e=>{if(e.pid===a)e.pid=k});
+  ["dob","etf","start","level","contact","gender"].forEach(f=>{if(!B[f]&&A[f])B[f]=A[f]});
+  S.players=S.players.filter(p=>p.id!==a);return true}
 function playerView(){
   const p=P(view.id);if(!p){view=null;return""}
   const s=attStats(p.id);
@@ -174,6 +179,7 @@ function playerView(){
   <h2>Latest evaluation</h2>${ev.length?`<div class="card"><small>${ev[0].date||"No date"} · average ${avg(ev[0]).toFixed(1)}${ev[0].max?"/"+ev[0].max:""}</small>${bars(ev[0])}${ev[0].note?`<p>${esc(ev[0].note)}</p>`:""}</div>`:`<p class="empty">No evaluations yet.</p>`}
   <button class="pri" data-a="newEval" data-id="${p.id}">${ev.length?"New evaluation (starts from this rating)":"New evaluation"}</button>
   <h2>Session notes</h2>${ss.filter(x=>x.perf&&x.perf[p.id]&&(x.perf[p.id].n||x.perf[p.id].r)).map(x=>{const f=x.perf[p.id];return `<div class="card"><small>${x.date} · ${esc(x.title||"Session")}${f.r?" · "+f.r+"/10":""}</small>${esc(f.n||"")}</div>`}).join("")||`<p class="empty">No notes yet.</p>`}
+  <h2>Merge duplicate</h2><small>Same player listed twice? Merge this record into the one you pick. Attendance, notes and evaluations move over and this record is removed.</small><select id="mg" dir="auto"><option value="">Pick the player to keep…</option>${S.players.filter(x=>x.id!==p.id).sort((x,y)=>(x.team===p.team?0:1)-(y.team===p.team?0:1)||x.name.localeCompare(y.name)).map(x=>`<option value="${x.id}">${esc(x.name)}${x.team?" · "+esc(x.team):""}</option>`).join("")}</select><button data-a="mergeP" data-id="${p.id}" style="width:100%;margin:6px 0">Merge into the selected player</button>
   ${delBtn("player",p.id)}`;
 }
 function sessionsTab(){
@@ -250,6 +256,7 @@ const act={
   att(d){const s=S.sessions.find(x=>x.id===view.id);s.att[d.id]=s.att[d.id]===d.v?undefined:d.v;if(!s.att[d.id])delete s.att[d.id];save();render()},
   addE(){const o={id:uid(),pid:evP,date:val("#ed")||today(),note:val("#en"),max:10};document.querySelectorAll("[data-k]").forEach(i=>o[i.dataset.k]=+i.value);S.evals.push(o);save();render()},
   addPl(){const t=val("#plt");if(!t)return;const blocks=val("#plb").split("\n").map(l=>l.split(",").map(x=>x.trim())).filter(a=>a[0]).map(a=>({name:a[0],min:parseInt(a[1])||0,desc:a.slice(2).join(", ")}));S.plans.push({id:uid(),title:t,blocks});save();render()},
+  mergeP(d){const k=document.getElementById("mg").value,A=P(d.id),B=P(k);if(!B)return;if(!confirm("Merge \""+A.name+"\" into \""+B.name+"\"? Attendance, notes and evaluations move to \""+B.name+"\" and \""+A.name+"\" is removed. This can't be undone."))return;if(mergePlayers(d.id,k)){view={type:"player",id:k};save();render()}},
   del(d){
     if(arm!==d.id){arm=d.id;render();return}
     arm=null;
