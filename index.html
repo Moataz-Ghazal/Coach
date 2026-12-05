@@ -97,7 +97,9 @@ function idbSave(){clearTimeout(idbT);idbT=setTimeout(async()=>{try{const j=JSON
 async function refreshSnaps(){const el=document.getElementById("snp");if(!el)return;try{const keys=(await kv("readonly",s=>s.getAllKeys())).filter(k=>String(k).startsWith("snap-")).sort().reverse();el.innerHTML='<option value="">Auto-backups ('+keys.length+')</option>'+keys.map(k=>'<option value="'+k+'">'+String(k).slice(5)+'</option>').join("")}catch(e){}}
 const save=()=>{if(!booting)S.ts=Date.now();try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}pushDb()};
 const uid=()=>Math.random().toString(36).slice(2,9);
-function seedNov(){}
+function seedTitles(){if(S.fixTitle1)return;let c=0;S.sessions.forEach(s=>{if(s.team&&/^training$/i.test((s.title||"").trim())){const y=(s.team.match(/\d{4}/)||[])[0];if(y){s.title=y;c++}}});S.fixTitle1=1;if(c)S.ts=Date.now()}
+function seedNov(){seedNov0();seedTitles()}
+function seedNov0(){}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const today=()=>new Date().toISOString().slice(0,10);
@@ -225,12 +227,15 @@ function schedTab(){
     const now=new Date(),nowM=now.getHours()*60+now.getMinutes();
     const blk=x=>{const s=x.s,h=(x.b-x.a)/60*HH-2,H=col(s),n=x.n,ind=!(s.team||"");const n2=s.att?Object.keys(s.att).length:0,pr=n2?Object.values(s.att).filter(v=>v==="P").length:0;
       return `<div data-a="openS" data-id="${s.id}" data-drag="${s.id}" style="touch-action:none;user-select:none;-webkit-user-select:none;position:absolute;top:${(x.a-h0*60)/60*HH+1}px;height:${Math.max(h,22)}px;left:calc(${x.l/n*100}% + 1px);width:calc(${100/n}% - 3px);box-sizing:border-box;background:hsla(${H},60%,50%,.2);border-left:3px solid hsl(${H},55%,40%);border-radius:6px;padding:2px 4px;overflow:hidden;cursor:pointer;font-size:11px;line-height:1.2"><b dir="auto" style="display:block">${esc(s.title||"Session")}</b>${h>=36?`<span style="opacity:.75">${esc(s.time||"")}${s.dur?" · "+s.dur+"m":""}</span>`:""}${h>=52?`<br><span style="opacity:.75">${ind?"Individual":esc(s.team)}${n2?" · "+pr+"/"+n2:""}</span>`:""}</div>`};
+    const NT=days.map(d=>inW.filter(s=>s.date===d&&mins(s.time)===null)),nh=Math.max(0,...NT.map(x=>x.length))*24;
+    const ntile=s=>{const H=col(s);return `<div data-a="openS" data-id="${s.id}" dir="auto" style="height:22px;box-sizing:border-box;margin:1px 1px 1px 2px;padding:3px 4px;border-radius:5px;border-left:3px solid hsl(${H},55%,40%);background:hsla(${H},60%,50%,.2);font-size:11px;line-height:1.2;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;cursor:pointer">${esc(s.title||"Session")}</div>`};
     const hrs=[];for(let h=h0;h<h1;h++)hrs.push(h);
-    const gut=`<div style="position:sticky;left:0;z-index:2;background:var(--bg);width:38px;flex:none"><div style="height:46px"></div><div style="position:relative;height:${tot}px">${hrs.map(h=>`<span style="position:absolute;top:${(h-h0)*HH-7}px;right:4px;font-size:10px;opacity:.6">${h===0?"12 AM":h<12?h+" AM":h===12?"12 PM":(h-12)+" PM"}</span>`).join("")}</div></div>`;
-    const cols=days.map(d=>{const L=inW.filter(s=>s.date===d),dt=new Date(d+"T12:00:00"),t=d===td;
-      const hd=`<div style="height:46px;text-align:center;padding-top:4px;box-sizing:border-box"><small style="${t?"color:var(--ac);font-weight:700":""}">${dt.toLocaleDateString("en",{weekday:"short"})}</small><br><b style="display:inline-block;min-width:24px;line-height:24px;border-radius:12px;font-size:14px;${t?"background:var(--ac);color:#fff":""}">${dt.getDate()}</b></div>`;
+    const gut=`<div style="position:sticky;left:0;z-index:2;background:var(--bg);width:38px;flex:none"><div style="height:58px"></div>${nh?`<div style="height:${nh}px;font-size:9px;opacity:.55;text-align:right;padding:4px 4px 0 0;box-sizing:border-box">no time</div>`:""}<div style="position:relative;height:${tot}px">${hrs.map(h=>`<span style="position:absolute;top:${(h-h0)*HH-7}px;right:4px;font-size:10px;opacity:.6">${h===0?"12 AM":h<12?h+" AM":h===12?"12 PM":(h-12)+" PM"}</span>`).join("")}</div></div>`;
+    const cols=days.map((d,di)=>{const L=inW.filter(s=>s.date===d&&mins(s.time)!==null),dt=new Date(d+"T12:00:00"),t=d===td;
+      const hd=`<div style="height:58px;text-align:center;padding-top:4px;box-sizing:border-box"><small style="${t?"color:var(--ac);font-weight:700":""}">${dt.toLocaleDateString("en",{weekday:"short"})}</small><br><b style="display:inline-block;min-width:24px;line-height:24px;border-radius:12px;font-size:14px;${t?"background:var(--ac);color:#fff":""}">${dt.getDate()}</b></div>`;
+      const nb=nh?`<div style="height:${nh}px;border-left:1px solid var(--bd);border-bottom:1px solid var(--bd)">${NT[di].map(ntile).join("")}</div>`:"";
       const bd=`<div data-day="${d}" style="position:relative;height:${tot}px;border-left:1px solid var(--bd);background-image:linear-gradient(var(--bd) 1px,transparent 1px);background-size:100% ${HH}px">${lay(L).map(blk).join("")}${t&&nowM>=h0*60&&nowM<h1*60?`<div style="position:absolute;left:0;right:0;top:${(nowM-h0*60)/60*HH}px;border-top:2px solid #e5484d;z-index:1"></div>`:""}</div>`;
-      return `<div style="flex:1 0 88px;min-width:0">${hd}${bd}</div>`}).join("");
+      return `<div style="flex:1 0 88px;min-width:0">${hd}${nb}${bd}</div>`}).join("");
     return `<div data-grid data-hh="${HH}" data-h0="${h0}" data-tot="${tot}" style="overflow-x:auto;border:1px solid var(--bd);border-radius:12px;background:var(--bg)"><div style="display:flex;min-width:${38+7*88}px">${gut}${cols}</div></div>`};
   const up=all.filter(s=>s.date>we).sort((a,b)=>(a.date+(a.time||"")).localeCompare(b.date+(b.time||""))).slice(0,5);
   const ind=S.players.filter(p=>!p.team).sort((a,b)=>a.name.localeCompare(b.name));
@@ -340,7 +345,7 @@ function render(){
 const act={
   scf(d){SCF=d.v||"";render()},
   scw(d){const v=+d.v;SCW=v===0?"":addD(SCW||wkStart(ltoday()),v);render()},
-  addSc(){const t=val("#sct"),ind=t==="__ind",ti=val("#sci").trim()||(ind?"Individual lesson":"Training"),d=val("#scd")||ltoday(),tm=val("#scm")||"17:00",dur=+val("#scl")||0,rep=+val("#scr")||0;const who=ind?[...document.querySelectorAll(".scw:checked")].map(x=>x.value):[];
+  addSc(){const t=val("#sct"),ind=t==="__ind",ti=val("#sci").trim()||(ind?"Individual lesson":((t.match(/\d{4}/)||[])[0]||"Training")),d=val("#scd")||ltoday(),tm=val("#scm")||"17:00",dur=+val("#scl")||0,rep=+val("#scr")||0;const who=ind?[...document.querySelectorAll(".scw:checked")].map(x=>x.value):[];
     for(let i=0;i<=rep;i++){const q={id:uid(),title:ti,date:addD(d,7*i),time:tm,team:ind?"":t,planId:"",att:{},perf:{},notes:""};if(dur)q.dur=dur;if(who.length)q.who=who.slice();S.sessions.push(q)}
     SCW=wkStart(d);save();render()},
   dupS(d){const s=S.sessions.find(x=>x.id===d.id);if(!s)return;const q={id:uid(),title:s.title,date:addD(s.date,7),time:s.time,team:s.team||"",planId:s.planId||"",att:{},perf:{},notes:""};if(s.dur)q.dur=s.dur;if(s.who)q.who=s.who.slice();S.sessions.push(q);SCW=wkStart(q.date);save();render()},
