@@ -48,7 +48,7 @@ nav button.on{color:var(--ac);font-weight:700}
 .chips{display:flex;gap:6px;overflow-x:auto;margin:0 0 12px;padding-bottom:4px}
 .chips button{white-space:nowrap;flex:none}.chips button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
 details.card summary{font-weight:600;cursor:pointer}details.card[open] summary{margin-bottom:10px}
-nav button{font-size:12px;padding-left:2px;padding-right:2px}
+nav button{font-size:11px;padding-left:1px;padding-right:1px}
 .stats div[data-a]{cursor:pointer}.stats div.on{background:var(--ac);color:#fff}.stats{display:flex;gap:8px}.stats div{flex:1;background:var(--ac2);border-radius:10px;padding:8px;text-align:center}.stats b{display:block;font-size:20px}
 :root{--b1:#d9ec3c;--b2:#5aa2f0;--b3:#9cc7f5;--b4:#e0412b}
 .pn-l{display:block;font-size:12px;color:var(--mu)}.pn-l select,.pn-l input{margin-top:2px}
@@ -77,7 +77,7 @@ nav button{font-size:12px;padding-left:2px;padding-right:2px}
 </style></head><body>
 <div id="app"></div>
 <nav>
-<button data-t="dash">Dashboard</button><button data-t="players">Players</button><button data-t="sessions">Sessions</button><button data-t="eval">Evaluate</button><button data-t="plans">Planner</button><button data-t="about">About</button>
+<button data-t="dash">Dashboard</button><button data-t="players">Players</button><button data-t="sessions">Sessions</button><button data-t="sched">Schedule</button><button data-t="eval">Evaluate</button><button data-t="plans">Planner</button><button data-t="about">About</button>
 </nav>
 <script>
 const K="coachnb1",SK=["Forehand","Backhand","Serve","Volley","Return","Movement","Tactics","Attitude"];
@@ -201,6 +201,40 @@ function sessionsTab(){
   <button class="pri" data-a="addS">Schedule session</button></details>`+
   (sorted.length?sorted.map(s=>{const n=s.att?Object.keys(s.att).length:0,pr=n?Object.values(s.att).filter(v=>v==="P").length:0;return `<div class="row" data-a="openS" data-id="${s.id}"><div><b>${esc(s.title||"Session")}</b><small>${[s.date,s.time].filter(Boolean).join(" · ")}${n?` · ${pr}/${n} present`:""}</small></div><i>›</i></div>`}).join(""):`<p class="empty">No sessions for ${esc(g)} yet.</p>`);
 }
+let SCW="",SCF="";
+const isoD=d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const addD=(s,n)=>{const d=new Date(s+"T12:00:00");d.setDate(d.getDate()+n);return isoD(d)};
+const wkStart=s=>{const d=new Date(s+"T12:00:00");d.setDate(d.getDate()-((d.getDay()+1)%7));return isoD(d)};
+const ltoday=()=>isoD(new Date());
+function schedTab(){
+  const ws=SCW||wkStart(ltoday()),we=addD(ws,6),td=ltoday();
+  const teams=[...new Set(S.players.map(p=>p.team||"").filter(Boolean))];
+  const flt=s=>!SCF||(SCF==="__ind"?!(s.team||""):(s.team||"")===SCF);
+  const all=S.sessions.filter(flt),inW=all.filter(s=>s.date>=ws&&s.date<=we);
+  const nm=id=>{const p=S.players.find(x=>x.id===id);return p?p.name:""};
+  const rowH=s=>{const ind=!(s.team||"");let who="";if(ind){const ids=(s.who&&s.who.length)?s.who:Object.keys(s.att||{});who=ids.map(nm).filter(Boolean).slice(0,3).join("، ")+(ids.length>3?" +"+(ids.length-3):"")}
+    const n=s.att?Object.keys(s.att).length:0,pr=n?Object.values(s.att).filter(v=>v==="P").length:0;
+    return `<div class="row" data-a="openS" data-id="${s.id}"><div><b dir="auto">${esc(s.title||"Session")}</b><small>${[s.time?s.time+(s.dur?" · "+s.dur+" min":""):"",ind?"Individual":esc(s.team),who,n?pr+"/"+n+" present":""].filter(Boolean).join(" · ")}</small></div><button class="mini" data-a="dupS" data-id="${s.id}" aria-label="Repeat next week">+1 wk</button><i>›</i></div>`};
+  const days=[0,1,2,3,4,5,6].map(i=>addD(ws,i));
+  const dayH=d=>{const L=inW.filter(s=>s.date===d).sort((a,b)=>(a.time||"").localeCompare(b.time||""));const dt=new Date(d+"T12:00:00");
+    return `<h2 style="${d===td?"color:var(--ac)":""}">${dt.toLocaleDateString("en",{weekday:"long"})} · ${dt.getDate()}/${dt.getMonth()+1}${d===td?" · today":""}</h2>`+(L.length?L.map(rowH).join(""):`<p class="empty" style="margin:0 0 4px;padding:0;text-align:left;font-size:13px">Nothing scheduled</p>`)};
+  const up=all.filter(s=>s.date>we).sort((a,b)=>(a.date+(a.time||"")).localeCompare(b.date+(b.time||""))).slice(0,5);
+  const ind=S.players.filter(p=>!p.team).sort((a,b)=>a.name.localeCompare(b.name));
+  const rng=(()=>{const a=new Date(ws+"T12:00:00"),b=new Date(we+"T12:00:00");return a.getDate()+"/"+(a.getMonth()+1)+" – "+b.getDate()+"/"+(b.getMonth()+1)+"/"+b.getFullYear()})();
+  return `<h1>Schedule</h1>
+  <div class="chips"><button data-a="scf" data-v="" class="${SCF===""?"on":""}">All</button>${teams.map(t=>`<button data-a="scf" data-v="${esc(t)}" class="${SCF===t?"on":""}">${esc(t)}</button>`).join("")}<button data-a="scf" data-v="__ind" class="${SCF==="__ind"?"on":""}">Individual</button></div>
+  <div class="top"><button class="mini" data-a="scw" data-v="-7" aria-label="Previous week">‹ Prev</button><b>${rng}</b><button class="mini" data-a="scw" data-v="7" aria-label="Next week">Next ›</button></div>
+  <div style="text-align:center;margin:4px 0 8px"><button class="mini" data-a="scw" data-v="0">This week</button> <small>${inW.length} session${inW.length===1?"":"s"}</small></div>
+  <details class="card" id="scadd"><summary>Add a session</summary>
+  <select id="sct" aria-label="Team or individual">${teams.map(t=>`<option value="${esc(t)}" ${SCF===t?"selected":""}>${esc(t)}</option>`).join("")}<option value="__ind" ${SCF==="__ind"?"selected":""}>Individual lesson</option></select>
+  <input id="sci" dir="auto" placeholder="Title (e.g. Serve and return)">
+  <div class="two"><input id="scd" type="date" value="${td}"><input id="scm" type="time" value="17:00"></div>
+  <div class="two"><select id="scl" aria-label="Duration"><option value="">Duration</option><option>45</option><option>60</option><option>90</option><option>120</option></select><select id="scr" aria-label="Repeat weekly"><option value="0">Does not repeat</option>${[1,2,3,4,6,8,12].map(n=>`<option value="${n}">Repeat weekly · ${n} more</option>`).join("")}</select></div>
+  ${ind.length?`<details><summary>Players (for individual lessons)</summary><div style="max-height:180px;overflow:auto">${ind.map(p=>`<label style="display:flex;gap:8px;align-items:center;padding:4px 0"><input type="checkbox" class="scw" value="${p.id}" style="width:auto"> <span dir="auto">${esc(p.name)}</span></label>`).join("")}</div></details>`:""}
+  <button class="pri" data-a="addSc">Add to schedule</button></details>
+  ${days.map(dayH).join("")}
+  ${up.length?`<h2>Coming up</h2>`+up.map(s=>{const dt=new Date(s.date+"T12:00:00");return rowH(s).replace("<small>","<small>"+dt.toLocaleDateString("en",{weekday:"short"})+" "+dt.getDate()+"/"+(dt.getMonth()+1)+" · ")}).join(""):""}`;
+}
 function sessionView(){
   const s=S.sessions.find(x=>x.id===view.id);if(!s){view=null;return""}
   const sc=sortCtx(s.team||"",SS||"tech"),pl=S.players.filter(p=>(p.team||"")===(s.team||"")).sort(sortCmp(sc,s.id)),pf=pl.filter(p=>fltS==="all"||(s.att||{})[p.id]===fltS);
@@ -286,10 +320,16 @@ function aboutTab(){const m=meO();let kb=0;try{kb=Math.round((localStorage.getIt
 function render(){
   document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===tab&&!view));
   const keepY=window.scrollY;
-  $("#app").innerHTML=view?(view.type==="player"?playerView():sessionView()):({dash:dashTab,players:playersTab,sessions:sessionsTab,eval:evalTab,plans:plansTab,about:aboutTab}[tab])();
+  $("#app").innerHTML=view?(view.type==="player"?playerView():sessionView()):({dash:dashTab,players:playersTab,sessions:sessionsTab,sched:schedTab,eval:evalTab,plans:plansTab,about:aboutTab}[tab])();
   window.scrollTo(0,keepY);
 }
 const act={
+  scf(d){SCF=d.v||"";render()},
+  scw(d){const v=+d.v;SCW=v===0?"":addD(SCW||wkStart(ltoday()),v);render()},
+  addSc(){const t=val("#sct"),ind=t==="__ind",ti=val("#sci").trim()||(ind?"Individual lesson":"Training"),d=val("#scd")||ltoday(),tm=val("#scm")||"17:00",dur=+val("#scl")||0,rep=+val("#scr")||0;const who=ind?[...document.querySelectorAll(".scw:checked")].map(x=>x.value):[];
+    for(let i=0;i<=rep;i++){const q={id:uid(),title:ti,date:addD(d,7*i),time:tm,team:ind?"":t,planId:"",att:{},perf:{},notes:""};if(dur)q.dur=dur;if(who.length)q.who=who.slice();S.sessions.push(q)}
+    SCW=wkStart(d);save();render()},
+  dupS(d){const s=S.sessions.find(x=>x.id===d.id);if(!s)return;const q={id:uid(),title:s.title,date:addD(s.date,7),time:s.time,team:s.team||"",planId:s.planId||"",att:{},perf:{},notes:""};if(s.dur)q.dur=s.dur;if(s.who)q.who=s.who.slice();S.sessions.push(q);SCW=wkStart(q.date);save();render()},
   editName(){const d=document.getElementById("edp");if(!d)return;d.open=true;d.scrollIntoView({block:"center"});const i=document.getElementById("en");if(i){i.focus();try{i.select()}catch(e){}}},
   saveMe(){S.me={name:val("#me_n").trim()||"Coach",title:val("#me_t").trim(),club:val("#me_c").trim()};save();render()},
   aboutSync(){const y=document.getElementById("sy");if(y)y.click()},
@@ -516,7 +556,7 @@ function loginBox(){if(document.getElementById("lgb"))return;const d=document.cr
 d.innerHTML='<form style="background:var(--card);color:var(--tx);border-radius:14px;padding:18px;width:100%;max-width:340px;display:flex;flex-direction:column;gap:10px;font:15px system-ui"><b>Sign in to sync</b><input id="lge" type="email" placeholder="Email" autocomplete="username" style="padding:10px;font:inherit"><input id="lgp" type="password" placeholder="Password" autocomplete="current-password" style="padding:10px;font:inherit"><div id="lgm" style="color:#c0392b;min-height:18px;font-size:13px"></div><div style="display:flex;gap:8px"><button type="submit" style="flex:1;background:var(--ac);color:#fff;border-color:var(--ac);padding:10px">Sign in</button><button type="button" id="lgc" style="padding:10px">Cancel</button></div></form>';
 document.body.appendChild(d);const e=d.querySelector("#lge");try{e.value=localStorage.getItem("coachnb-em")||""}catch(x){}
 d.querySelector("#lgc").onclick=()=>d.remove();
-d.querySelector("form").onsubmit=async ev=>{ev.preventDefault();const m=d.querySelector("#lgm"),em=e.value.trim(),pw=d.querySelector("#lgp").value;m.textContent="Signing in…";try{await sbAuth({email:em,password:pw},"password");try{localStorage.setItem("coachnb-em",em)}catch(x){}d.remove();syBtn();sync()}catch(x){m.textContent=/invalid/i.test(x.message)?"Wrong email or password":x.message}}}
+d.querySelector("form").onsubmit=async ev=>{ev.preventDefault();const m=d.querySelector("#lgm"),em=e.value.trim(),pw=d.querySelector("#lgp").value;m.textContent="Signing in…";try{await sbAuth({email:em,password:pw},"password");try{localStorage.setItem("coachnb-em",em)}catch(x){}d.remove();syBtn();sync()}catch(x){m.textContent=/invalid/i.test(x.message)?"Wrong email or password":/fetch|network/i.test(x.message)?"Can't reach the cloud. Check your internet connection and try again.":x.message}}}
 {const y=$("#sy"),o=$("#so");y.onclick=()=>sess?sync():loginBox();o.onclick=()=>{if(!confirm("Sign out of cloud sync on this device? Your data stays here."))return;sess=null;try{localStorage.removeItem("coachnb-sb")}catch(e){}syBtn();setStat("Signed out · not syncing")};syBtn();
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)sync()});window.addEventListener("online",sync)}
 (async()=>{try{
