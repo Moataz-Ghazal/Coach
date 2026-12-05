@@ -156,7 +156,7 @@ function playersList(){
   const extra=p=>{if(so==="month"){const r=mo?rOf(p,mo):null;return r==null?"no sessions in "+(mo?monLbl(mo):"this group"):monLbl(mo)+": "+(isInd(p)?cntTxt(r):r+"%")}if(so==="tech"){const t=techPct(p.id);return t==null?"no evaluation":"Technical "+Math.round(t)+"%"}return""};
   const list=S.players.filter(p=>srch?q.every(t=>norm(p.name).includes(t)):grpOf(p)===g).sort((a,b)=>{if(so!=="alpha"){const x=metric(a),y=metric(b);if(x!==y){if(x==null)return 1;if(y==null)return -1;return y-x}}return a.name.localeCompare(b.name,"ar")});
   if(!list.length)return `<p class="empty">${srch?"No players match “"+esc(Q.trim())+"”.":"No players in "+esc(g)+" yet."}</p>`;
-  return `<h2>${srch?"Search results":esc(g)} <span>${list.length}</span></h2>`+list.map(p=>`<div class="row" data-a="openP" data-id="${p.id}"><div><b dir="auto">${esc(p.name)}</b><small>${esc([srch?grpOf(p):"",extra(p),p.gender,p.level,so==="month"||so==="tech"?"":rateTxt(p.id)].filter(Boolean).join(" · "))}</small></div><i>›</i></div>`).join("");
+  return `<h2>${srch?"Search results":esc(g)} <span>${list.length}</span></h2>`+list.map(p=>`<div class="row" data-a="openP" data-id="${p.id}"><div><b dir="auto">${esc(p.name)}</b> ${p.etf?`<span style="font-size:10px;opacity:.65;font-weight:400">ETF ${esc(p.etf)}</span>`:`<span style="font-size:10px;color:#d97706;font-weight:400">no ETF ID</span>`}<small>${esc([srch?grpOf(p):"",extra(p),p.gender,p.level,so==="month"||so==="tech"?"":rateTxt(p.id)].filter(Boolean).join(" · "))}</small></div><i>›</i></div>`).join("");
 }
 function playersTab(){
   const{g,so,months,mo}=pctx();
@@ -257,12 +257,12 @@ function dashTab(){
   return `${heroHtml()}<div class="two"><select data-f="dashm" aria-label="Month">${mons.map(m=>`<option value="${m}" ${m===ym?"selected":""}>${monLbl(m)}</option>`).join("")}</select><span></span></div><small>Calendar month: ${monLbl(ym)}. Late counts as attended. The chart counts players with at least one present or late mark in the month.</small><div style="height:10px"></div>${cards||'<p class="empty">No teams yet.</p>'}${indCard}${chart}`;
 }
 function plansTab(){return plannerTab()}
-function etfSec(p){if(!p.etf)return"";const d=p.etfd,lk=d&&d.pid?`<a href="https://etf.tournamentsoftware.com/ranking/player.aspx?id=54966&player=${esc(d.pid)}" target="_blank" rel="noopener">Open on the ETF site</a>`:"";
+function etfSec(p){if(!p.etf)return"";const d=p.etfd,lk=p.etf?`<a href="${d.url?esc(d.url):"https://etf.tournamentsoftware.com/find/player?q="+esc(p.etf)}" target="_blank" rel="noopener">Open on the ETF site</a>`:"";
   if(!d)return `<h2>ETF</h2><div class="card"><small>ETF ID ${esc(p.etf)} · no results loaded yet. Ask Claude to update from the ETF site.</small></div>`;
   const rk=(d.rank||[]).length?`<table style="border-collapse:collapse;width:100%;font-size:13px"><tr style="text-align:left"><th>Category</th><th>Rank</th><th>Singles</th><th>Doubles</th><th>Combined</th></tr>${d.rank.map(r=>`<tr><td style="padding:3px 0"><b>${esc(r[0])}</b></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td></tr>`).join("")}</table>`:"";
   const rs=(d.res||[]).length?`<h3 style="font-size:14px;margin:12px 0 4px">Recent tournaments</h3>${d.res.slice(0,10).map(r=>`<div style="display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:3px 0;border-top:1px solid var(--bd)"><span dir="auto">${esc(r[1])} <small>${esc(r[0])} · wk ${esc(r[2])}</small></span><span style="white-space:nowrap"><b>${esc(r[3])}</b> · ${r[4]} pts</span></div>`).join("")}`:"";
   const ms=(d.matches||[]).length?`<h3 style="font-size:14px;margin:12px 0 4px">Latest matches</h3>${d.matches.map(m=>`<div style="font-size:13px;padding:4px 0;border-top:1px solid var(--bd)"><b style="color:${m[3]==="W"?"var(--ac)":"var(--bad)"}">${m[3]}</b> <span dir="auto">${esc(m[2])}</span> <b>${esc(m[4])}</b><br><small dir="auto">${esc(m[0])} · ${esc(m[1])} · ${esc(m[5]||"")}</small></div>`).join("")}`:"";
-  return `<h2>ETF</h2><div class="card"><small>ETF ID ${esc(p.etf)} · ranking week ${esc(d.as||"")}${d.upd?" · updated "+esc(d.upd):""} ${lk}</small><div style="height:6px"></div>${rk}${rs}${ms}</div>`}
+  return `<h2>ETF</h2><div class="card"><small>ETF ID ${esc(p.etf)} · ranking week ${esc(d.as||"")}${d.upd?" · updated "+esc(d.upd):""} ${lk}</small><div style="height:6px"></div>${d.note?`<p style="margin:0 0 6px;font-size:13px">${esc(d.note)}</p>`:""}${rk}${rs}${ms}</div>`}
 
 const APPV="1.0.0",APPB="5 Dec 2026";
 function meO(){return Object.assign({name:"Eng. Moataz Ghazal",title:"Junior Tennis Coach",club:"Sporting Club"},S.me||{})}
