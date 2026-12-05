@@ -48,6 +48,7 @@ nav button.on{color:var(--ac);font-weight:700}
 .chips{display:flex;gap:6px;overflow-x:auto;margin:0 0 12px;padding-bottom:4px}
 .chips button{white-space:nowrap;flex:none}.chips button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
 details.card summary{font-weight:600;cursor:pointer}details.card[open] summary{margin-bottom:10px}
+nav button{font-size:12px;padding-left:2px;padding-right:2px}
 .stats div[data-a]{cursor:pointer}.stats div.on{background:var(--ac);color:#fff}.stats{display:flex;gap:8px}.stats div{flex:1;background:var(--ac2);border-radius:10px;padding:8px;text-align:center}.stats b{display:block;font-size:20px}
 :root{--b1:#d9ec3c;--b2:#5aa2f0;--b3:#9cc7f5;--b4:#e0412b}
 .pn-l{display:block;font-size:12px;color:var(--mu)}.pn-l select,.pn-l input{margin-top:2px}
@@ -76,7 +77,7 @@ details.card summary{font-weight:600;cursor:pointer}details.card[open] summary{m
 </style></head><body>
 <div id="app"></div>
 <nav>
-<button data-t="dash">Dashboard</button><button data-t="players">Players</button><button data-t="sessions">Sessions</button><button data-t="eval">Evaluate</button><button data-t="plans">Planner</button>
+<button data-t="dash">Dashboard</button><button data-t="players">Players</button><button data-t="sessions">Sessions</button><button data-t="eval">Evaluate</button><button data-t="plans">Planner</button><button data-t="about">About</button>
 </nav>
 <script>
 const K="coachnb1",SK=["Forehand","Backhand","Serve","Volley","Return","Movement","Tactics","Attitude"];
@@ -84,7 +85,7 @@ let S={players:[],sessions:[],plans:[],evals:[]};
 try{const r=localStorage.getItem(K);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
 let booting=true,DB=null,dbT=null;
 var SB="https://vsbjlqpapsywwcbbeaiz.supabase.co",SBK="sb_publishable_Q3VccjT6M20nkHubmUx2KQ_yeKoNs9s",syncT=null,syncing=0,sess=null;try{sess=JSON.parse(localStorage.getItem("coachnb-sb"))}catch(e){}
-const setStat=m=>{const e=document.getElementById("stat");if(e)e.textContent=m};
+const setStat=m=>{const e=document.getElementById("stat");if(e)e.textContent=m;if(/^Synced/.test(m))try{localStorage.setItem("coachnb-ls",String(Date.now()))}catch(x){}};
 const pushDb=()=>{idbSave();setStat("Saved on this device · "+new Date().toLocaleTimeString("en",{hour:"2-digit",minute:"2-digit"}));schedSync()};
 
 /* ---- durable storage: IndexedDB mirror + rolling daily snapshots ---- */
@@ -253,16 +254,39 @@ function dashTab(){
     const leg=gs.map((t,j)=>`<span style="display:inline-flex;align-items:center;gap:5px;margin:2px 10px 2px 0"><i style="width:10px;height:10px;border-radius:2px;background:${cols[j%cols.length]};display:inline-block"></i>${esc(nm(t))}</span>`).join("");
     const tbl=`<details><summary>Show numbers</summary><div style="overflow-x:auto"><table style="border-collapse:collapse;font-size:12px;width:100%"><tr><th style="text-align:left;padding:3px 6px">Month</th>${gs.map(t=>`<th style="padding:3px 6px">${esc(nm(t))}</th>`).join("")}</tr>${ms.slice().reverse().map((m,r)=>{const i=N-1-r;return `<tr><td style="padding:3px 6px">${monLbl(m)}</td>${gs.map((t,j)=>`<td style="padding:3px 6px;text-align:center">${D[j][i]}</td>`).join("")}</tr>`}).join("")}</table></div></details>`;
     return `<h2>Monthly counts</h2><div class="two"><select data-f="dashc" aria-label="Chart measure"><option value="pl" ${DC==="pl"?"selected":""}>Players attended</option><option value="att" ${DC==="att"?"selected":""}>Attendances</option><option value="ses" ${DC==="ses"?"selected":""}>Sessions held</option></select><span></span></div><div class="card"><svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Monthly ${DC==="ses"?"sessions held":DC==="pl"?"players who attended":"attendance counts"} for each team and for individuals" style="display:block">${g}</svg><div style="font-size:13px;margin-top:6px">${leg}</div>${tbl}</div>`})();
-  return `<h1>Dashboard</h1><div class="two"><select data-f="dashm" aria-label="Month">${mons.map(m=>`<option value="${m}" ${m===ym?"selected":""}>${monLbl(m)}</option>`).join("")}</select><span></span></div><small>Calendar month: ${monLbl(ym)}. Late counts as attended. The chart counts players with at least one present or late mark in the month.</small><div style="height:10px"></div>${cards||'<p class="empty">No teams yet.</p>'}${indCard}${chart}`;
+  return `${heroHtml()}<div class="two"><select data-f="dashm" aria-label="Month">${mons.map(m=>`<option value="${m}" ${m===ym?"selected":""}>${monLbl(m)}</option>`).join("")}</select><span></span></div><small>Calendar month: ${monLbl(ym)}. Late counts as attended. The chart counts players with at least one present or late mark in the month.</small><div style="height:10px"></div>${cards||'<p class="empty">No teams yet.</p>'}${indCard}${chart}`;
 }
 function plansTab(){return plannerTab()}
+const APPV="1.0.0",APPB="5 Dec 2026";
+function meO(){return Object.assign({name:"Eng. Moataz Ghazal",title:"Junior Tennis Coach",club:"Sporting Club"},S.me||{})}
+const nmCore=n=>String(n||"").replace(/^(eng|dr|mr|coach)\.?\s+/i,"").trim();
+function heroHtml(){const m=meO(),w=nmCore(m.name).split(/\s+/).filter(Boolean),ini=((w[0]||"C")[0]+(w.length>1?w[w.length-1][0]:"")).toUpperCase(),h=new Date().getHours(),g=h<12?"Good morning":h<18?"Good afternoon":"Good evening",td=today(),cur=td.slice(0,7);
+  const done=s=>s.att&&Object.keys(s.att).length,ms=S.sessions.filter(s=>String(s.date).startsWith(cur)&&done(s)).length,nx=S.sessions.filter(s=>s.date>=td&&!done(s)).sort((a,b)=>(a.date+(a.time||"")).localeCompare(b.date+(b.time||"")))[0];
+  const dl=new Date().toLocaleDateString("en",{weekday:"long",day:"numeric",month:"long"}),nxl=nx?"Next session: "+new Date(nx.date+"T00:00:00Z").toLocaleDateString("en",{weekday:"short",day:"numeric",month:"short",timeZone:"UTC"})+(nx.time?" · "+esc(nx.time):"")+" · "+esc(nx.team||"Individual"):"No upcoming session scheduled";
+  const box=(n,l)=>`<div style="flex:1;background:rgba(255,255,255,.16);border-radius:10px;padding:8px 4px;text-align:center"><b style="display:block;font-size:20px">${n}</b><span style="font-size:11px;opacity:.9">${l}</span></div>`;
+  return `<div style="background:linear-gradient(135deg,var(--ac),#1d5a38);color:#fff;border-radius:18px;padding:16px;margin-bottom:12px"><div style="display:flex;align-items:center;gap:12px"><div style="width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;flex:none">${esc(ini)}</div><div style="min-width:0"><div style="font-size:13px;opacity:.9">${g}</div><div style="font-size:21px;font-weight:700;line-height:1.2">Coach ${esc(w[0]||"")}</div><div style="font-size:13px;opacity:.9">${esc([m.title,m.club].filter(Boolean).join(" · "))}</div></div></div><div style="font-size:12.5px;opacity:.92;margin:12px 0 10px">${dl} · ${nxl}</div><div style="display:flex;gap:8px">${box(S.players.length,"players")}${box(teams().length,"teams")}${box(S.sessions.filter(done).length,"sessions logged")}${box(ms,"this month")}</div></div>`}
+function aboutTab(){const m=meO();let kb=0;try{kb=Math.round((localStorage.getItem(K)||"").length/1024)}catch(e){}let ls=0;try{ls=+localStorage.getItem("coachnb-ls")||0}catch(e){}
+  const kv=(k,v)=>`<div style="display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid var(--bd);font-size:14px"><span style="color:var(--mu)">${k}</span><span style="text-align:right;word-break:break-word">${v}</span></div>`;
+  const lib=PN.EXT?`${PN.L.length} drills · full library (v${esc(PN.EXT.v)})`:PN.libV?`${PN.L.length} drills · private library v${esc(PN.libV)}`:`${PN.L.length} core drills · private library not loaded`;
+  const lsl=ls?new Date(ls).toLocaleString("en",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"Not synced on this device yet";
+  const host=SB.replace(/^https?:\/\//,"");
+  return `<h1>About</h1>
+<div class="card"><h3 style="margin-top:0">My profile</h3><div class="form"><label>Name<input id="me_n" value="${esc(m.name)}"></label><label>Title<input id="me_t" value="${esc(m.title)}"></label><label>Club / academy<input id="me_c" value="${esc(m.club)}"></label></div><button class="pri" data-a="saveMe" style="margin-top:10px">Save profile</button><small style="display:block;margin-top:6px">Shown on your dashboard. It syncs with your notebook.</small></div>
+<div class="card"><h3 style="margin-top:0">The app</h3>${kv("App","Coach Notebook")}${kv("Version",APPV+" · build "+APPB)}${kv("Developer","Eng. Moataz Ghazal")}${kv("Built with","Claude (Anthropic)")}${kv("Edition",PN.EXT?"Full copy (includes player data)":"Public app (no player data in the code)")}${kv("Drill library",lib)}</div>
+<div class="card"><h3 style="margin-top:0">Database connection</h3>${kv("Provider","Supabase (PostgreSQL)")}${kv("Project",esc(host))}${kv("Tables","coach_state (notebook) · coach_library (drills)")}${kv("Access","Private, row-level security: only your account")}${kv("Account",sess?esc(sess.email||"signed in"):"Not signed in")}${kv("Status",sess?"Cloud sync on":"Local only")}${kv("Last sync",esc(lsl))}${kv("Connection test",'<span id="dbres">Not tested</span>')}<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button data-a="dbtest">Test connection</button><button data-a="aboutSync">${sess?"Sync now":"Sign in to sync"}</button>${sess?'<button data-a="aboutOut">Sign out</button>':""}</div></div>
+<div class="card"><h3 style="margin-top:0">Data on this device</h3>${kv("Players",S.players.length)}${kv("Sessions",S.sessions.length)}${kv("Evaluations",S.evals.length)}${kv("Saved plans",S.plans.length)}${kv("Local storage","~"+kb+" KB")}<small style="display:block;margin-top:6px">Use Backup and Restore at the bottom of the page to keep a file copy.</small></div>`}
+
 function render(){
   document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===tab&&!view));
   const keepY=window.scrollY;
-  $("#app").innerHTML=view?(view.type==="player"?playerView():sessionView()):({dash:dashTab,players:playersTab,sessions:sessionsTab,eval:evalTab,plans:plansTab}[tab])();
+  $("#app").innerHTML=view?(view.type==="player"?playerView():sessionView()):({dash:dashTab,players:playersTab,sessions:sessionsTab,eval:evalTab,plans:plansTab,about:aboutTab}[tab])();
   window.scrollTo(0,keepY);
 }
 const act={
+  saveMe(){S.me={name:val("#me_n").trim()||"Coach",title:val("#me_t").trim(),club:val("#me_c").trim()};save();render()},
+  aboutSync(){const y=document.getElementById("sy");if(y)y.click()},
+  aboutOut(){const o=document.getElementById("so");if(o)o.click();setTimeout(render,50)},
+  async dbtest(){const el=document.getElementById("dbres");if(!el)return;if(!sess){el.textContent="Sign in first";return}el.textContent="Testing…";const t0=Date.now();try{const t=await sbToken(),r=await fetch(SB+"/rest/v1/coach_state?select=updated_at&user_id=eq."+sess.uid,{headers:{apikey:SBK,Authorization:"Bearer "+t}});el.textContent=r.ok?"Connected · "+(Date.now()-t0)+" ms":"Error "+r.status}catch(e){el.textContent=e.message==="signin"?"Sign in first":"Can't reach the database from here"}},
   addP(){const n=val("#pn");if(!n)return;S.players.push({id:uid(),name:n,team:val("#pt"),level:$("#pl").value,contact:val("#pc")});S.grp=val("#pt")||NONE;save();render()},
   openP(d){attF="";ret=null;view={type:"player",id:d.id};window.scrollTo(0,0);render()},
   attf(d){attF=attF===d.v?"":d.v;render()},
