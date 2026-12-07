@@ -624,7 +624,7 @@ async function sbAuth(body,grant){const r=await fetch(SB+"/auth/v1/token?grant_t
 async function sbToken(){if(!sess)throw new Error("signin");if(Date.now()>sess.exp){try{await sbAuth({refresh_token:sess.rt},"refresh_token")}catch(e){sess=null;try{localStorage.removeItem("coachnb-sb")}catch(x){}syBtn();throw new Error("signin")}}return sess.at}
 async function sbGet(){const t=await sbToken();const r=await fetch(SB+"/rest/v1/coach_state?select=data,updated_at&user_id=eq."+sess.uid,{headers:{apikey:SBK,Authorization:"Bearer "+t}});if(!r.ok)throw new Error("read "+r.status);const a=await r.json();return a[0]||null}
 async function sbPut(){const t=await sbToken();const r=await fetch(SB+"/rest/v1/coach_state?on_conflict=user_id",{method:"POST",headers:{apikey:SBK,Authorization:"Bearer "+t,"Content-Type":"application/json",Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({user_id:sess.uid,data:S,updated_at:new Date().toISOString()})});if(!r.ok)throw new Error("write "+r.status)}
-function syBtn(){const o=document.getElementById("so");if(o)o.style.display=sess?"":"none";const y=document.getElementById("sy");if(y)y.textContent=sess?"Sync now":"Sync"}
+function syBtn(){let q=document.getElementById("sin");if(!q){q=document.createElement("button");q.id="sin";q.textContent="Sign in";q.style.cssText="position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);right:12px;z-index:12;font:600 14px system-ui;padding:7px 16px;border-radius:999px;border:2px solid var(--ac);background:#fff;color:#1d5a38;box-shadow:0 2px 10px rgba(0,0,0,.25)";q.onclick=()=>loginBox();document.body.appendChild(q)}q.style.display=sess?"none":"";const o=document.getElementById("so");if(o)o.style.display=sess?"":"none";const y=document.getElementById("sy");if(y)y.textContent=sess?"Sync now":"Sync"}
 var OWN=false;
 async function libSync(){if(!sess||!OWN)return;try{const t=await sbToken(),H={apikey:SBK,Authorization:"Bearer "+t};const r=await fetch(SB+"/rest/v1/coach_library?select=data&user_id=eq."+sess.uid,{headers:H});if(!r.ok)return;const a=await r.json(),row=a[0]&&a[0].data;
 if(PN.EXT){if(!row||row.v!==PN.EXT.v){const w=await fetch(SB+"/rest/v1/coach_library?on_conflict=user_id",{method:"POST",headers:Object.assign({"Content-Type":"application/json",Prefer:"resolution=merge-duplicates,return=minimal"},H),body:JSON.stringify({user_id:sess.uid,data:PN.EXT,updated_at:new Date().toISOString()})});if(w.ok)setStat("Drill library uploaded to your private cloud")}}
@@ -688,7 +688,7 @@ if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
 const j=await kv("readonly",s=>s.get("state"));let R=null;try{R=j&&JSON.parse(j)}catch(e){}
 if(R&&Array.isArray(R.players)&&(R.ts||0)>(S.ts||0)){S=Object.assign({players:[],sessions:[],plans:[],evals:[]},R);seedNov();try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}view=null;render();setStat("Recovered saved data")}
 else{idbSave();setStat("Saved on this phone")}
-refreshSnaps();bkCheck();sync();if(!sess&&!S.players.length)setStat("No data on this device yet. Tap Sync and sign in to load your notebook.");
+refreshSnaps();bkCheck();sync();if(!sess&&!S.players.length)setStat("No data on this device yet. Tap Sign in (top right) to load your notebook.");
 }catch(e){setStat("Saved on this phone")}})();
 if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script></body></html>
