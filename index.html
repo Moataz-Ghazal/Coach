@@ -230,7 +230,8 @@ const mon=(()=>{const h=heldList(p.id);const ms=[...new Set(h.map(o=>String(o.s.
 function sessionsTab(){
   const g=curG(),tm=g===NONE?"":g;
   const sorted=S.sessions.filter(s=>(s.team||"")===tm).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));
-  return `<h1>Sessions</h1><label class="pn-l">Team<select data-f="grpsel" aria-label="Team" dir="auto">${groups().map(x=>`<option value="${esc(x)}" ${x===g?"selected":""}>${esc(teamLbl(x))} · ${S.sessions.filter(s=>(s.team||"")===(x===NONE?"":x)).length} sessions</option>`).join("")}</select></label><details class="card"><summary>Schedule a session for ${esc(g)}</summary><input id="sti" placeholder="Title (e.g. Serve and return)"><div class="two"><input id="sd" type="date" value="${today()}"><input id="st" type="time" value="17:00"></div>
+  return `<h1>Sessions</h1><label class="pn-l">Team<select data-f="grpsel" aria-label="Team" dir="auto">${groups().map(x=>`<option value="${esc(x)}" ${x===g?"selected":""}>${esc(teamLbl(x))} · ${S.sessions.filter(s=>(s.team||"")===(x===NONE?"":x)).length} sessions</option>`).join("")}</select></label><details class="card"><summary>Schedule a session for ${esc(g)}</summary><input id="sti" placeholder="Title (e.g. Serve and return)"><div class="two"><input id="sd" type="date" value="${ltoday()}"><input id="st" type="time" value="17:00"></div>
+  ${untilFld("su",ltoday())}
   <select id="sp"><option value="">No session plan</option>${S.plans.map(p=>`<option value="${p.id}">${planLbl(p)}</option>`).join("")}</select>
   <button class="pri" data-a="addS">Schedule session</button></details>`+
   (sorted.length?sorted.map(s=>{const n=s.att?Object.keys(s.att).length:0,pr=n?Object.values(s.att).filter(v=>v==="P").length:0;return `<div class="row" data-a="openS" data-id="${s.id}"><div><b>${esc(s.title||"Session")}</b>${sessTheme(s)}<small>${[s.date,s.time].filter(Boolean).join(" · ")}${n?` · ${pr}/${n} present`:""}</small></div><i>›</i></div>`}).join(""):`<p class="empty">No sessions for ${esc(g)} yet.</p>`);
@@ -240,6 +241,9 @@ const isoD=d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slic
 const addD=(s,n)=>{const d=new Date(s+"T12:00:00");d.setDate(d.getDate()+n);return isoD(d)};
 const wkStart=s=>{const d=new Date(s+"T12:00:00");d.setDate(d.getDate()-((d.getDay()+1)%7));return isoD(d)};
 const ltoday=()=>isoD(new Date());
+const eom=s=>{const d=new Date(s+"T12:00:00");return isoD(new Date(d.getFullYear(),d.getMonth()+1,0,12))};
+const wkN=(d,u)=>u&&u>=d?Math.floor((new Date(u+"T12:00:00")-new Date(d+"T12:00:00"))/6048e5+1e-9):0;
+const untilFld=(id,d)=>`<label class="pn-l">Repeat weekly until <small style="color:var(--mu)">(optional, e.g. end of month ${eom(d)})</small><input id="${id}" type="date" min="${d}"></label>`;
 function schedTab(){
   const ws=SCW||wkStart(ltoday()),we=addD(ws,6),td=ltoday();
   const teams=[...new Set(S.players.map(p=>p.team||"").filter(Boolean))];
@@ -281,6 +285,7 @@ function schedTab(){
   <input id="sci" dir="auto" placeholder="Title (e.g. Serve and return)">
   <div class="two"><input id="scd" type="date" value="${td}"><input id="scm" type="time" value="17:00"></div>
   <div class="two"><select id="scl" aria-label="Duration"><option value="">Duration</option><option>45</option><option>60</option><option>90</option><option>120</option></select><select id="scr" aria-label="Repeat weekly"><option value="0">Does not repeat</option>${[1,2,3,4,6,8,12].map(n=>`<option value="${n}">Repeat weekly · ${n} more</option>`).join("")}</select></div>
+  ${untilFld("scu",td)}
   ${ind.length?`<details><summary>Players (for individual lessons)</summary><div style="max-height:180px;overflow:auto">${ind.map(p=>`<label style="display:flex;gap:8px;align-items:center;padding:4px 0"><input type="checkbox" class="scw" value="${p.id}" style="width:auto"> <span dir="auto">${esc(p.name)}</span></label>`).join("")}</div></details>`:""}
   <button class="pri" data-a="addSc">Add to schedule</button></details>
   ${gridH()}
@@ -296,7 +301,7 @@ function sessionView(){
   <small>${[s.date,s.time,esc(s.team||NONE)].filter(Boolean).join(" · ")}</small>
   ${editOn===s.id||arm===s.id?`<div class="card"><b>Edit session</b><br><br><input id="xt" placeholder="Title" value="${esc(s.title)}"><div class="two"><input id="xd" type="date" value="${esc(s.date)}"><input id="xm" type="time" value="${esc(s.time)}"></div>
   <select id="xp"><option value="">No session plan</option>${plansFor(s.id)}</select>
-  <button class="pri" data-a="saveS">Save changes</button>${delBtn("session",s.id)}</div>`:""}
+  <button class="pri" data-a="saveS">Save changes</button><div class="two" style="margin-top:10px;align-items:end"><label class="pn-l">Repeat weekly until<input id="xu" type="date" min="${esc(addD(s.date,7))}" value="${esc(eom(s.date)>addD(s.date,6)?eom(s.date):"")}"></label><button data-a="repS" data-id="${s.id}">Repeat</button></div>${delBtn("session",s.id)}</div>`:""}
   <h2>Session plan</h2><select data-f="sessplan" aria-label="Session plan" dir="auto"><option value="">No session plan</option>${plansFor(s.id)}</select>${plan?pnPlanView(plan):""}
   <h2>Attendance · ${c("P")} present, ${c("A")} absent</h2>${sortBar(sc)}<input id="qa" type="search" dir="auto" placeholder="Search player name" value="${esc(QA)}" autocomplete="off"><p class="empty" id="qae" style="display:none">No players match.</p>
   ${pf.length?pf.map(p=>{const v=s.att[p.id],f=s.perf[p.id]||{};return `<div class="card" data-n="${esc(norm(p.name))}"${qm(p)?"":' style="display:none"'}><b dir="auto">${esc(p.name)}</b>${sc.so==="alpha"?"":`<small>${esc(extraOf(p,sc,s.id))}</small>`}
@@ -386,9 +391,10 @@ function render(){
 const act={
   scf(d){SCF=d.v||"";render()},
   scw(d){const v=+d.v;SCW=v===0?"":addD(SCW||wkStart(ltoday()),v);render()},
-  addSc(){const t=val("#sct"),ind=t==="__ind",ti=val("#sci").trim()||(ind?"Individual lesson":((t.match(/\d{4}/)||[])[0]||"Training")),d=val("#scd")||ltoday(),tm=val("#scm")||"17:00",dur=+val("#scl")||0,rep=+val("#scr")||0;const who=ind?[...document.querySelectorAll(".scw:checked")].map(x=>x.value):[];
+  addSc(){const t=val("#sct"),ind=t==="__ind",ti=val("#sci").trim()||(ind?"Individual lesson":((t.match(/\d{4}/)||[])[0]||"Training")),d=val("#scd")||ltoday(),tm=val("#scm")||"17:00",dur=+val("#scl")||0,rep=val("#scu")?wkN(val("#scd")||ltoday(),val("#scu")):(+val("#scr")||0);const who=ind?[...document.querySelectorAll(".scw:checked")].map(x=>x.value):[];
     for(let i=0;i<=rep;i++){const q={id:uid(),title:ti,date:addD(d,7*i),time:tm,team:ind?"":t,planId:"",att:{},perf:{},notes:""};if(dur)q.dur=dur;if(who.length)q.who=who.slice();S.sessions.push(q)}
     SCW=wkStart(d);save();render()},
+  repS(d){const s=S.sessions.find(x=>x.id===d.id),u=val("#xu");if(!s||!u)return;const have=new Set(S.sessions.filter(x=>(x.team||"")===(s.team||"")).map(x=>x.date+"|"+(x.time||"")));let c=0;for(let i=1;i<=wkN(s.date,u);i++){const dt=addD(s.date,7*i);if(have.has(dt+"|"+(s.time||"")))continue;const q={id:uid(),title:s.title,date:dt,time:s.time,team:s.team||"",planId:"",att:{},perf:{},notes:""};if(s.dur)q.dur=s.dur;if(s.who)q.who=s.who.slice();S.sessions.push(q);c++}editOn=null;save();render();setStat(c?"Added "+c+" weekly session"+(c>1?"s":"")+" until "+u:"Nothing to add: those weeks already have this session")},
   dupS(d){const s=S.sessions.find(x=>x.id===d.id);if(!s)return;const q={id:uid(),title:s.title,date:addD(s.date,7),time:s.time,team:s.team||"",planId:s.planId||"",att:{},perf:{},notes:""};if(s.dur)q.dur=s.dur;if(s.who)q.who=s.who.slice();S.sessions.push(q);SCW=wkStart(q.date);save();render()},
   editName(){const d=document.getElementById("edp");if(!d)return;d.open=true;d.scrollIntoView({block:"center"});const i=document.getElementById("en");if(i){i.focus();try{i.select()}catch(e){}}},
   saveMe(){S.me={name:val("#me_n").trim()||"Coach",title:val("#me_t").trim(),club:val("#me_c").trim()};save();render()},
@@ -411,7 +417,7 @@ const act={
     const P2=new Set(L.p),S2=new Set(L.s),Q2=new Set(L.q);S.players.forEach(p=>{if(P2.has(p.id)&&p.team===L.nw)p.team=L.old});S.sessions.forEach(s=>{if(S2.has(s.id)&&s.team===L.nw)s.team=L.old});(S.plans||[]).forEach(q=>{if(Q2.has(q.id)&&q.team===L.nw)q.team=L.old});
     if(S.grp===L.nw)S.grp=L.old;if(SCF===L.nw)SCF=L.old;if(L.pb)S.redBase=L.pb;else delete S.redBase;if(L.ps)S.redSeason=L.ps;else delete S.redSeason;delete S.shiftY;delete S.shiftLog;S.ts=Date.now();save();render()},
   grp(d){S.grp=d.g;view=null;save();render()},
-  addS(){S.sessions.push({id:uid(),title:val("#sti"),date:val("#sd")||today(),time:val("#st")||"17:00",team:curG()===NONE?"":curG(),planId:$("#sp").value,att:{},perf:{},notes:""});save();render()},
+  addS(){const d=val("#sd")||ltoday(),n=wkN(d,val("#su"));for(let i=0;i<=n;i++)S.sessions.push({id:uid(),title:val("#sti"),date:addD(d,7*i),time:val("#st")||"17:00",team:curG()===NONE?"":curG(),planId:i?"":$("#sp").value,att:{},perf:{},notes:""});save();render()},
   att(d){const s=S.sessions.find(x=>x.id===view.id);s.att[d.id]=s.att[d.id]===d.v?undefined:d.v;if(!s.att[d.id])delete s.att[d.id];save();render()},
   addE(){const o={id:uid(),pid:evP,date:val("#ed")||today(),note:val("#en"),max:10};document.querySelectorAll("[data-k]").forEach(i=>o[i.dataset.k]=+i.value);S.evals.push(o);save();render()},
   addPl(){const t=val("#plt");if(!t)return;const blocks=val("#plb").split("\n").map(l=>l.split(",").map(x=>x.trim())).filter(a=>a[0]).map(a=>({name:a[0],min:parseInt(a[1])||0,desc:a.slice(2).join(", ")}));S.plans.push({id:uid(),title:t,blocks});save();render()},
