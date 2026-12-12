@@ -164,7 +164,8 @@ const avg=o=>{const v=ks(o).map(k=>o[k]).filter(x=>x!=null);return v.length?v.re
 const bars=o=>ks(o).map(k=>`<div class="bar"><b>${k}</b><div><i style="width:${(o[k]||0)/mx(o)*100}%"></i></div><span>${o[k]==null?"-":o[k]}</span></div>`).join("");
 const ALI={Forehand:["F.C","F.D"],Backhand:["B.C","B.D"],Movement:["Phys."],Attitude:["Attit."]};
 const curV=(e,k)=>{if(!e)return 5;let x=e[k];if(x==null){const v=(ALI[k]||[]).map(n=>e[n]).filter(n=>n!=null);x=v.length?v.reduce((a,b)=>a+b,0)/v.length:null}return x==null?5:Math.max(1,Math.min(10,Math.round(x/mx(e)*10)))};
-const techPct=pid=>{const e=S.evals.filter(x=>x.pid===pid).sort((a,b)=>b.date.localeCompare(a.date))[0];return e?avg(e)/mx(e)*100:null};
+const evSort=L=>{const ix=new Map(S.evals.map((e,i)=>[e,i]));return L.slice().sort((a,b)=>String(b.date||"").localeCompare(String(a.date||""))||(+b.at||0)-(+a.at||0)||(ix.get(b)??0)-(ix.get(a)??0))};
+const techPct=pid=>{const e=evSort(S.evals.filter(x=>x.pid===pid))[0];return e?avg(e)/mx(e)*100:null};
 const monLbl=ym=>new Date(ym+"-01").toLocaleString("en",{month:"short",year:"numeric",timeZone:"UTC"});
 const SORTS=[["alpha","Alphabetical"],["month","Monthly attendance %"],["all","Quarter attendance %"],["tech","Technical rating"]];
 let SS=null,DC="pl";
@@ -212,7 +213,7 @@ function mergePlayers(a,k){const A=S.players.find(p=>p.id===a),B=S.players.find(
 function playerView(){
   const p=P(view.id);if(!p){view=null;return""}
   const s=attStats(p.id);
-  const ev=S.evals.filter(e=>e.pid===p.id).sort((a,b)=>b.date.localeCompare(a.date));
+  const ev=evSort(S.evals.filter(e=>e.pid===p.id));
   const ss=S.sessions.filter(x=>x.att&&x.att[p.id]).sort((a,b)=>b.date.localeCompare(a.date));
 const mon=(()=>{const h=heldList(p.id);const ms=[...new Set(h.map(o=>String(o.s.date).slice(0,7)))].sort().reverse();if(!ms.length)return"";const ind=!(p.team||"");const rows=ms.map(m=>{const t=attStats(p.id,m);return ind?{m,w:t.t,txt:t.t+(t.t===1?" session":" sessions")}:{m,w:t.rate||0,txt:(t.p+t.l)+"/"+t.t+" · "+t.rate+"%"}});const mxw=ind?Math.max(1,...rows.map(r=>r.w)):100;return `<h2>Month by month</h2><div class="card">${rows.map(r=>`<div class="bar"><b style="width:84px">${monLbl(r.m)}</b><div><i style="width:${r.w/mxw*100}%;background:${attCol(ind?Math.min(100,r.w/IND_MT*100):r.w)}"></i></div><span>${r.txt}</span></div>`).join("")}</div>`})();
   const pOpt=sid=>`<select data-f="pplan" data-sid="${sid}" aria-label="Session plan" dir="auto" style="margin:0;font-size:14px;padding:8px 30px 8px 10px"><option value="">No session plan</option>${plansFor(sid)}</select>`;
@@ -319,7 +320,7 @@ function evalTab(){
   const g=curG(),pl=evList(),sb=`<input id="eq" type="search" dir="auto" placeholder="Search player name" value="${esc(EQ)}" autocomplete="off">`;
   if(!pl.length)return `<h1>Evaluate</h1>${chips()}${sb}<p class="empty">${EQ?"No players match.":"No players in "+esc(g)+" yet."}</p>`;
   if(!pl.some(p=>p.id===evP))evP=pl[0].id;
-  const ev=S.evals.filter(e=>e.pid===evP).sort((a,b)=>b.date.localeCompare(a.date));
+  const ev=evSort(S.evals.filter(e=>e.pid===evP));
   return `<h1>Evaluate</h1>${chips()}${sb}<div class="card"><select id="ep" dir="auto" data-f="evp">${pl.map(p=>`<option value="${p.id}" ${p.id===evP?"selected":""}>${esc(p.name)}${EQ?" · "+esc(grpOf(p)):""}</option>`).join("")}</select>
   <input id="ed" type="date" value="${today()}">
   ${SK.map(k=>{const v=curV(ev[0],k);return `<div class="sk"><b>${k}</b><input type="range" min="1" max="10" value="${v}" data-k="${k}" oninput="this.nextElementSibling.textContent=this.value"><output>${v}</output></div>`}).join("")}
@@ -428,7 +429,7 @@ const act={
   grp(d){S.grp=d.g;view=null;save();render()},
   addS(){const d=val("#sd")||ltoday(),n=wkN(d,val("#su"));for(let i=0;i<=n;i++)S.sessions.push({id:uid(),title:val("#sti"),date:addD(d,7*i),time:val("#st")||"17:00",team:curG()===NONE?"":curG(),planId:i?"":$("#sp").value,att:{},perf:{},notes:""});save();render()},
   att(d){const s=S.sessions.find(x=>x.id===view.id);s.att[d.id]=s.att[d.id]===d.v?undefined:d.v;if(!s.att[d.id])delete s.att[d.id];save();render()},
-  addE(){const o={id:uid(),pid:evP,date:val("#ed")||today(),note:val("#en"),max:10};document.querySelectorAll("[data-k]").forEach(i=>o[i.dataset.k]=+i.value);S.evals.push(o);save();render()},
+  addE(){const o={id:uid(),pid:evP,date:val("#ed")||today(),note:val("#en"),max:10,at:Date.now()};document.querySelectorAll("[data-k]").forEach(i=>o[i.dataset.k]=+i.value);S.evals.push(o);save();render()},
   addPl(){const t=val("#plt");if(!t)return;const blocks=val("#plb").split("\n").map(l=>l.split(",").map(x=>x.trim())).filter(a=>a[0]).map(a=>({name:a[0],min:parseInt(a[1])||0,desc:a.slice(2).join(", ")}));S.plans.push({id:uid(),title:t,blocks});save();render()},
   saveP(d){const p=P(d.id);if(!p)return;renameP(p.id,val("#en"));p.team=val("#et").trim();p.contact=val("#ec").trim();p.etf=val("#ei").trim();p.reg=val("#erg");p.share=[...new Set(val("#es").toLowerCase().split(/[\s,;]+/).filter(x=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x)))].join(",");save();render()},
   mergeP(d){const k=document.getElementById("mg").value,A=P(d.id),B=P(k);if(!B)return;if(!confirm("Merge \""+A.name+"\" into \""+B.name+"\"? Attendance, notes and evaluations move to \""+B.name+"\" and \""+A.name+"\" is removed. This can't be undone."))return;if(mergePlayers(d.id,k)){view={type:"player",id:k};save();render()}},
@@ -828,7 +829,7 @@ function pnExportHtml(team){
   const teams=[...new Set(L.map(q=>q.team||""))];
   return teams.map(t=>{const ps=L.filter(q=>(q.team||"")===t);return cover(t,ps)+ps.map(pg).join("")}).join("")}
 function pnPlayerHtml(p){
-  const T=attStats(p.id),ind=isInd(p),ev=S.evals.filter(e=>e.pid===p.id).sort((a,b)=>(b.date||"").localeCompare(a.date||"")),ss=S.sessions.filter(x=>x.att&&x.att[p.id]).sort((a,b)=>b.date.localeCompare(a.date));
+  const T=attStats(p.id),ind=isInd(p),ev=evSort(S.evals.filter(e=>e.pid===p.id)),ss=S.sessions.filter(x=>x.att&&x.att[p.id]).sort((a,b)=>b.date.localeCompare(a.date));
   const ms=[...new Set(ss.map(x=>String(x.date).slice(0,7)))].sort().reverse();
   const info=[p.dob?"Born "+p.dob:"",p.etf?"ETF ID "+p.etf:"",p.start?"Started "+p.start:""].filter(Boolean).map(esc).join(" · ");
   const st=ind?(()=>{const k=indKpi(p.id);return `<div><b>${k.cons==null?"-":k.cons+"%"}</b>consistency</div><div><b>${T.p}</b>sessions</div><div><b>${k.hrs}</b>hours</div><div><b>${k.pw}</b>per week</div>`})():`<div><b>${(q=>q==null?"-":q+"%")(attStats(p.id,"Q").rate)}</b>attendance (quarter)</div><div><b>${T.p}</b>present</div><div><b>${T.a}</b>absent</div><div><b>${T.l}</b>late</div>`;
@@ -924,7 +925,7 @@ function pvSnap(p){const T=attStats(p.id),td=today(),ind=!(p.team||""),ss=S.sess
   const ms=[...new Set(ss.map(x=>String(x.date).slice(0,7)))].sort().reverse().map(m=>{const t=attStats(p.id,m);return{m,p:t.p+t.l,t:t.t,r:t.rate==null?null:t.rate}});
   const mine=x=>(!!p.team&&x.team===p.team)||(!(x.team||"")&&((x.who||[]).includes(p.id)||!!(x.att&&x.att[p.id]))),up=S.sessions.filter(x=>x.date>=ltoday()&&mine(x)).sort((a,b)=>(a.date+(a.time||"")).localeCompare(b.date+(b.time||""))).slice(0,14).map(x=>({d:x.date,t:x.time||"",u:x.dur||0,n:x.title||"Session",o:planTheme(S.plans.find(q=>q.id===x.planId))}));
   const past=ss.filter(x=>x.date<=td).sort(dsc).slice(0,40).map(x=>({d:x.date,n:x.title||"Session",a:x.att[p.id],o:planTheme(S.plans.find(q=>q.id===x.planId))}));
-  const ev=S.evals.filter(e=>e.pid===p.id).sort((a,b)=>String(b.date||"").localeCompare(String(a.date||""))).map(e=>({d:e.date||"",k:ks(e),v:ks(e).map(k=>e[k]),m:mx(e),a:+avg(e).toFixed(1),n:evNote(e)}));
+  const ev=evSort(S.evals.filter(e=>e.pid===p.id)).map(e=>({d:e.date||"",k:ks(e),v:ks(e).map(k=>e[k]),m:mx(e),a:+avg(e).toFixed(1),n:evNote(e)}));
   const nt=ss.filter(x=>x.perf&&x.perf[p.id]&&(x.perf[p.id].n||x.perf[p.id].r)).sort(dsc).slice(0,40).map(x=>({d:x.date,n:x.title||"Session",r:x.perf[p.id].r||"",x:x.perf[p.id].n||""}));
   const me=meO();return{coach:{n:me.name||"",t:me.title||"",c:me.club||""},name:p.name,team:p.team||"",level:p.level||"",ind,k:ind?indKpi(p.id):null,rate:attStats(p.id,"Q").rate,p:T.p,a:T.a,l:T.l,m:ms,up,past,ev,nt,sch:pvSched(p,mine),mt:pvMt(p),at:new Date().toISOString()}}
 /* ---- player schedule: coach's reserved time (no names) + the player's own sessions + slot requests ---- */
