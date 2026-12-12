@@ -737,7 +737,7 @@ document.body.appendChild(d);const e=d.querySelector("#lge");try{e.value=localSt
 d.querySelector("#lgc").onclick=()=>d.remove();
 d.querySelector("form").onsubmit=async ev=>{ev.preventDefault();const m=d.querySelector("#lgm"),em=e.value.trim(),pw=d.querySelector("#lgp").value;m.textContent="Signing in…";if(!em||!pw){m.textContent=!em?"Enter your email.":"Enter your password.";return}
 try{await sbAuth({email:em,password:pw},"password")}catch(x){let t=/fetch|network/i.test(x.message)?"Can't reach the cloud. Check your internet connection and try again.":/not confirmed/i.test(x.message)?"This email isn't confirmed yet. Ask your coach to confirm it.":x.message;
-  if(/invalid/i.test(x.message)){t="Wrong email or password.";try{const r=await fetch(SB+"/rest/v1/rpc/email_registered",{method:"POST",headers:{apikey:SBK,Authorization:"Bearer "+SBK,"Content-Type":"application/json"},body:JSON.stringify({e:em})});if(r.ok){const ok=await r.json();t=ok?"Wrong password. Please try again.":"This email isn't registered. Check the spelling or ask your coach to add you."}}catch(y){}}
+  if(/invalid/i.test(x.message))t="Wrong email or password.";
   m.textContent=t;return}
 try{localStorage.setItem("coachnb-em",em)}catch(x){}
 if(!S.players.length&&!S.sessions.length){try{const row=await sbGet();if(!row){const t=await sbToken(),r=await fetch(SB+"/rest/v1/player_share?select=player_id&limit=1",{headers:{apikey:SBK,Authorization:"Bearer "+t}});const a=r.ok?await r.json():[];if(!a.length){sess=null;try{localStorage.removeItem("coachnb-sb")}catch(y){}m.textContent="This email has no player page yet. Ask your coach to add it to your profile.";return}}}catch(y){}}
