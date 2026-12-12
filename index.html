@@ -926,7 +926,7 @@ function pvSnap(p){const T=attStats(p.id),td=today(),ind=!(p.team||""),ss=S.sess
   const ms=[...new Set(ss.map(x=>String(x.date).slice(0,7)))].sort().reverse().map(m=>{const t=attStats(p.id,m);return{m,p:t.p+t.l,t:t.t,r:t.rate==null?null:t.rate}});
   const mine=x=>(!!p.team&&x.team===p.team)||(!(x.team||"")&&((x.who||[]).includes(p.id)||!!(x.att&&x.att[p.id]))),up=S.sessions.filter(x=>x.date>=ltoday()&&mine(x)).sort((a,b)=>(a.date+(a.time||"")).localeCompare(b.date+(b.time||""))).slice(0,14).map(x=>({d:x.date,t:x.time||"",u:x.dur||0,n:x.title||"Session",o:planTheme(S.plans.find(q=>q.id===x.planId))}));
   const past=ss.filter(x=>x.date<=td).sort(dsc).slice(0,40).map(x=>({d:x.date,n:x.title||"Session",a:x.att[p.id],o:planTheme(S.plans.find(q=>q.id===x.planId))}));
-  const ev=evSort(S.evals.filter(e=>e.pid===p.id)).map(e=>({d:e.date||"",k:ks(e),v:ks(e).map(k=>e[k]),m:mx(e),a:+avg(e).toFixed(1),n:evNote(e)}));
+  const ev=evSort(S.evals.filter(e=>e.pid===p.id)).map((e,i,A)=>({d:e.date||"",s:+e.at||0,o:A.length-i,k:ks(e),v:ks(e).map(k=>e[k]),m:mx(e),a:+avg(e).toFixed(1),n:evNote(e)}));
   const nt=ss.filter(x=>x.perf&&x.perf[p.id]&&(x.perf[p.id].n||x.perf[p.id].r)).sort(dsc).slice(0,40).map(x=>({d:x.date,n:x.title||"Session",r:x.perf[p.id].r||"",x:x.perf[p.id].n||""}));
   const me=meO();return{coach:{n:me.name||"",t:me.title||"",c:me.club||""},name:p.name,team:p.team||"",level:p.level||"",ind,k:ind?indKpi(p.id):null,rate:attStats(p.id,"Q").rate,p:T.p,a:T.a,l:T.l,m:ms,up,past,ev,nt,sch:pvSched(p,mine),mt:pvMt(p),at:new Date().toISOString()}}
 /* ---- player schedule: coach's reserved time (no names) + the player's own sessions + slot requests ---- */
@@ -1125,7 +1125,7 @@ async function pmLoad(){if(!sess||!OWN)return;try{const r=await fetch(SB+"/rest/
   const keep=L.filter(m=>!m.prow||ids.has(m.prow));if(keep.length!==L.length){S.matches=keep;ch=1}
   if(ch){save();if(tab==="match"||(view&&(view.type==="match"||view.type==="player")))render();setStat("Player matches updated")}}catch(e){}}
 async function pmDelRow(id){try{await fetch(SB+"/rest/v1/player_match?id=eq."+id,{method:"DELETE",headers:await sbH({Prefer:"return=minimal"})})}catch(e){}}
-function pvHtml(d){d=Object.assign({},d,{up:(d.up||[]).filter(pvUpcoming)});const D=x=>new Date(x+"T00:00:00Z"),F=x=>D(x).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",timeZone:"UTC"}),
+function pvHtml(d){d=Object.assign({},d,{up:(d.up||[]).filter(pvUpcoming),ev:(d.ev||[]).map((e,i)=>[e,i]).sort((x,y)=>String(y[0].d||"").localeCompare(String(x[0].d||""))||(+y[0].s||0)-(+x[0].s||0)||(+y[0].o||0)-(+x[0].o||0)||x[1]-y[1]).map(x=>x[0])});const D=x=>new Date(x+"T00:00:00Z"),F=x=>D(x).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",timeZone:"UTC"}),
   st={P:["Present","#2f7d4f"],A:["Absent","#c0392b"],L:["Late","#b7791f"],E:["Excused","#5b6b8a"]},
   w=String(d.name||"").trim().split(/\s+/).filter(Boolean),ini=((w[0]||"?")[0]+(w.length>1?w[w.length-1][0]:"")).toUpperCase(),
   h=new Date().getHours(),g=h<12?"Good morning":h<18?"Good afternoon":"Good evening",
