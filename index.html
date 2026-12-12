@@ -99,7 +99,7 @@ nav button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width
 nav button.on::before{content:"";position:absolute;top:0;left:30%;right:30%;height:3px;border-radius:0 0 3px 3px;background:var(--ac)}
 </style><div id="app"></div>
 <nav>
-<button data-t="dash"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Dashboard</button><button data-t="players"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Players</button><button data-t="sessions"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M9 13l2 2 4-4"/></svg>Sessions</button><button data-t="sched"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Schedule</button><button data-t="plans"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>Planner</button><button data-t="about"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>About</button>
+<button data-t="dash"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Dashboard</button><button data-t="players"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Players</button><button data-t="sessions"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M9 13l2 2 4-4"/></svg>Sessions</button><button data-t="sched"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Schedule</button><button data-t="plans"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>Planner</button><button data-t="match"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>Matches</button><button data-t="about"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>About</button>
 </nav>
 <script>
 const K="coachnb1",SK=["Forehand","Backhand","Serve","Volley","Return","Movement","Tactics","Attitude"];
@@ -220,7 +220,7 @@ const mon=(()=>{const h=heldList(p.id);const ms=[...new Set(h.map(o=>String(o.s.
   <p><span class="tag">${esc(p.team||"Individual")}</span>${p.level?`<span class="tag">${esc(p.level)}</span>`:""}${p.gender?`<span class="tag">${p.gender}</span>`:""}</p>${[p.dob?"Born "+p.dob:"",p.etf?"ETF ID "+p.etf:"",p.start?"Started "+p.start:"",p.reg?"Registered "+p.reg:""].filter(Boolean).map(x=>`<small>${esc(x)}</small>`).join("")}${p.contact?`<small>Parent: ${esc(p.contact)}</small>`:""}
   <h2>Attendance</h2><div class="stats">${isInd(p)?(()=>{const k=indKpi(p.id);return `<div><b>${k.cons==null?"-":k.cons+"%"}</b>consistency</div>`})():`<div><b>${(q=>q==null?"-":q+"%")(attStats(p.id,"Q").rate)}</b>quarter rate</div>`}${(isInd(p)?(()=>{const k=indKpi(p.id);return [["P","sessions",s.p],["M","this month",k.mo],["H","hours",k.hrs],["W","per week",k.pw]].concat(k.rt!=null?[["R","avg rating",k.rt]]:[])})():[["P","present",s.p],["A","absent",s.a],["L","late",s.l]].concat(s.e?[["E","excused",s.e]]:[])).map(x=>`<div ${"MHWR".includes(x[0])?"":`data-a="attf" data-v="${x[0]}"`} class="${attF===x[0]?"on":""}"><b>${x[2]}</b>${x[1]}</div>`).join("")}</div><small>${isInd(p)?"Consistency = sessions over the last 3 months against a target of 2 sessions per week. Tap sessions to see the dates.":"Quarter rate = attendance over the last 3 months. Sessions with no mark count as absent. Tap present, absent or late to see the sessions."}</small>${attF?(()=>{const L=heldList(p.id).filter(o=>o.v===attF).map(o=>o.s),N={P:isInd(p)?"Sessions":"Present",A:"Absent",L:"Late",E:"Excused"}[attF];return `<h3>${N} · ${L.length} session${L.length===1?"":"s"}</h3>`+(L.map(x=>`<div class="row" data-a="openS" data-id="${x.id}"><div><b>${esc(x.date)}</b><small>${esc([x.title||"Session",x.time].filter(Boolean).join(" · "))}</small></div><i>›</i></div>`).join("")||`<p class="empty">None.</p>`)})():""}
     <details class="card" id="edp"><summary>Edit player</summary><input id="en" dir="auto" placeholder="Name" value="${esc(p.name)}"><input id="et" list="tl" placeholder="Team (empty = individual)" value="${esc(p.team||"")}"><input id="ec" dir="auto" placeholder="Parent contact" value="${esc(p.contact||"")}"><input id="ei" inputmode="numeric" placeholder="ETF ID / licence number" value="${esc(p.etf||"")}"><label class="pn-l">Registration date<input id="erg" type="date" value="${esc(p.reg||"")}"></label><input id="es" type="email" autocapitalize="off" placeholder="Player login emails (optional): separate several with commas" value="${esc((p.share||"").split(",").join(", "))}"><small style="display:block;color:var(--mu);margin:-4px 2px 8px">Each email can sign in and see only this player's page (e.g. player, mother, father).</small><button class="pri" data-a="saveP" data-id="${p.id}">Save player</button></details>
-  ${mon}${etfSec(p)}<h2>Latest evaluation</h2>${ev.length?`<div class="card"><small>${ev[0].date||"No date"} · average ${avg(ev[0]).toFixed(1)}${ev[0].max?"/"+ev[0].max:""}</small>${bars(ev[0])}${evNote(ev[0])?`<p>${esc(evNote(ev[0]))}</p>`:""}</div>`:`<p class="empty">No evaluations yet.</p>`}
+  ${mon}${etfSec(p)}${pMatches(p)}<h2>Latest evaluation</h2>${ev.length?`<div class="card"><small>${ev[0].date||"No date"} · average ${avg(ev[0]).toFixed(1)}${ev[0].max?"/"+ev[0].max:""}</small>${bars(ev[0])}${evNote(ev[0])?`<p>${esc(evNote(ev[0]))}</p>`:""}</div>`:`<p class="empty">No evaluations yet.</p>`}
   <button class="pri" data-a="newEval" data-id="${p.id}">${ev.length?"New evaluation (starts from this rating)":"New evaluation"}</button>
   <h2>Session notes</h2>${ss.filter(x=>x.perf&&x.perf[p.id]&&(x.perf[p.id].n||x.perf[p.id].r)).map(x=>{const f=x.perf[p.id];return `<div class="card"><small>${x.date} · ${esc(x.title||"Session")}${f.r?" · "+f.r+"/10":""}</small>${esc(f.n||"")}</div>`}).join("")||`<p class="empty">No notes yet.</p>`}
   ${pls}
@@ -357,7 +357,7 @@ function etfSec(p){if(!p.etf)return"";const d=p.etfd,lk=p.etf?`<a href="${d.url?
   const ms=(d.matches||[]).length?`<h3 style="font-size:14px;margin:12px 0 4px">Latest matches</h3>${d.matches.map(m=>`<div style="font-size:13px;padding:4px 0;border-top:1px solid var(--bd)"><b style="color:${m[3]==="W"?"var(--ac)":"var(--bad)"}">${m[3]}</b> <span dir="auto">${esc(m[2])}</span> <b>${esc(m[4])}</b><br><small dir="auto">${esc(m[0])} · ${esc(m[1])} · ${esc(m[5]||"")}</small></div>`).join("")}`:"";
   return `<h2>ETF</h2><div class="card"><small>ETF ID ${esc(p.etf)} · ranking week ${esc(d.as||"")}${d.upd?" · updated "+esc(d.upd):""} ${lk}</small><div style="height:6px"></div>${d.note?`<p style="margin:0 0 6px;font-size:13px">${esc(d.note)}</p>`:""}${rk}${rs}${ms}</div>`}
 
-const APPV="1.0.0",APPB="12 Dec 2026";
+const APPV="1.1.0",APPB="12 Dec 2026";
 function meO(){const o=Object.assign({name:"C. Moataz Ghazal",title:"Tennis Coach",club:"Sporting Club"},S.me||{});if(/^eng\.?\s+moataz ghazal$/i.test(String(o.name||"").trim()))o.name="C. Moataz Ghazal";return o}
 const nmCore=n=>String(n||"").replace(/^(?:(?:eng|dr|mr|coach)\.?|c\.)\s+/i,"").trim();
 function heroHtml(){const m=meO(),w=nmCore(m.name).split(/\s+/).filter(Boolean),ini=((w[0]||"C")[0]+(w.length>1?w[w.length-1][0]:"")).toUpperCase(),h=new Date().getHours(),g=h<12?"Good morning":h<18?"Good afternoon":"Good evening",td=today(),cur=td.slice(0,7);
@@ -386,7 +386,7 @@ function aboutTab(){const m=meO();let kb=0;try{kb=Math.round((localStorage.getIt
 function render(){
   document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===tab&&!view));
   const keepY=window.scrollY;
-  $("#app").innerHTML=view?(view.type==="player"?playerView():sessionView()):({dash:dashTab,players:playersTab,sessions:sessionsTab,sched:schedTab,eval:evalTab,plans:plansTab,about:aboutTab}[tab])();
+  $("#app").innerHTML=view?(view.type==="player"?playerView():view.type==="match"?matchView():view.type==="mset"?mSetup():sessionView()):({dash:dashTab,players:playersTab,sessions:sessionsTab,sched:schedTab,eval:evalTab,plans:plansTab,match:matchesTab,about:aboutTab}[tab])();
   window.scrollTo(0,keepY);
 }
 const act={
@@ -413,7 +413,7 @@ const act={
   attf(d){attF=attF===d.v?"":d.v;render()},
   newEval(d){const p=P(d.id);if(p)S.grp=grpOf(p);EQ="";evP=d.id;tab="eval";view=null;arm=null;window.scrollTo(0,0);render()},
   openS(d){ret=view&&view.type==="player"?view.id:null;editOn=null;{const q=S.sessions.find(x=>x.id===d.id);fltS=q&&q.att&&Object.values(q.att).includes("P")?"P":"all"}SS="tech";QA="";view={type:"session",id:d.id};window.scrollTo(0,0);render()},
-  back(){arm=null;editOn=null;if(view&&view.type==="session"&&ret&&P(ret)){view={type:"player",id:ret};ret=null}else view=null;render()},
+  back(){arm=null;editOn=null;if(view&&["session","match","mset"].includes(view.type)&&ret&&P(ret)){view={type:"player",id:ret};ret=null}else view=null;render()},
   toggleEdit(){editOn=editOn===view.id?null:view.id;arm=null;render()},
   saveS(){const s=S.sessions.find(x=>x.id===view.id);if(!s)return;s.title=val("#xt");s.date=val("#xd")||s.date;s.time=val("#xm");s.planId=$("#xp").value;editOn=null;save();render()},
   teamShift(){const b=redBase();if(!b)return;const yNow=new Date().getFullYear();if(S.shiftY===yNow)return;const old="Red Team "+(b-2),nw="Orange Team "+(b-2);
@@ -440,6 +440,219 @@ const act={
     save();render();
   }
 };
+/* ===== MATCHES (match format, live tracking, stats) ===== */
+var MV=null,LV={f:1,st:"serve",sh:"",n:-1},MF="",MSF=null;
+var M_PRE=[
+ ["b3","Best of 3",{sets:3,games:6,tbAt:6,tbTo:7,sd:0,fin:"full",ad:1}],
+ ["b3m","2 sets + match TB",{sets:3,games:6,tbAt:6,tbTo:7,sd:0,fin:"mtb10",ad:1}],
+ ["s4","Short sets to 4",{sets:3,games:4,tbAt:4,tbTo:7,sd:0,fin:"mtb10",ad:0}],
+ ["f4","Fast4",{sets:3,games:4,tbAt:3,tbTo:5,sd:1,fin:"full",ad:0}],
+ ["p8","Pro set (8)",{sets:1,games:8,tbAt:8,tbTo:7,sd:0,fin:"full",ad:1}],
+ ["s1","1 set + TB",{sets:1,games:6,tbAt:6,tbTo:7,sd:0,fin:"full",ad:1}],
+ ["t10","Match TB only",{sets:1,games:0,tbAt:0,tbTo:10,sd:0,fin:"full",ad:1}],
+ ["b5","Best of 5",{sets:5,games:6,tbAt:6,tbTo:7,sd:0,fin:"full",ad:1}]];
+var M_SH=[["fh","Forehand"],["bh","Backhand"],["sv","Serve"],["rt","Return"],["vo","Volley"],["oh","Overhead"],["dr","Drop shot"],["lb","Lob"],["ps","Passing"],["ap","Approach"]];
+var M_LV={score:"Score only",serve:"Serve & points",full:"Point outcomes + shots"};
+const mList=()=>S.matches||(S.matches=[]);
+const mGet=id=>mList().find(x=>x.id===id);
+const mMe=m=>{const p=P(m.pid);return p?p.name:(m.pname||"Player")};
+const mFirst=n=>String(n||"").trim().split(/\s+/)[0]||n;
+const mBlank=()=>({pts:0,sp:0,spw:0,s1:0,s1w:0,s2:0,s2w:0,ace:0,df:0,bpF:0,bpS:0,sg:0,sgw:0,win:0,fe:0,ue:0,netT:0,netW:0,dp:0,dpw:0,tbp:0,stk:0,shW:{},shE:{}});
+function mFmtTxt(F){if(!F)return"";if(F.games===0)return "Match tiebreak to "+F.tbTo;const s=F.sets===1?"1 set":"Best of "+F.sets;const g=F.games+" games";const t=F.tbAt?"TB at "+F.tbAt+"-"+F.tbAt+" to "+F.tbTo+(F.sd?" (sudden death)":""):"no tiebreak";const f=F.sets>1&&F.fin!=="full"?" · final set = match TB to "+(F.fin==="mtb7"?7:10):"";return s+" · "+g+" · "+t+f+" · "+(F.ad?"ad":"no-ad")}
+
+/* replay every point to get score + stats */
+function mReplay(m){
+  const F=m.fmt,need=Math.ceil(F.sets/2),R=[mBlank(),mBlank()],sets=[],sw=[0,0],games=[],mom=[0],setEnd=[];
+  let g=[0,0],p=[0,0],srv=m.fs||0,tb=false,tbF=0,tbTo=F.tbTo,mtb=false,done=false,win=null,run=[0,0],cg=null;
+  const tbSrv=k=>k===0?tbF:(Math.floor((k-1)/2)%2===0?1-tbF:tbF);
+  const startSet=()=>{g=[0,0];p=[0,0];const dec=F.sets>1&&sw[0]===need-1&&sw[1]===need-1;mtb=(dec&&F.fin!=="full")||F.games===0;tb=mtb;tbTo=dec&&F.fin!=="full"?(F.fin==="mtb7"?7:10):F.tbTo;if(tb)tbF=srv};
+  const endSet=(w,tbs)=>{sets.push({g:g.slice(),tb:tbs,mtb});sw[w]++;setEnd.push(mom.length-1);if(tbs)srv=1-tbF;if(sw[w]>=need){done=true;win=w}else startSet()};
+  startSet();
+  const srvOK=m.lvl!=="score";
+  for(const q of m.pts||[]){
+    if(done)break;
+    const s=tb?tbSrv(p[0]+p[1]):srv,r=1-s,w=q.w,l=1-w;
+    if(!cg){cg={set:sets.length,tb,srv:s,pts:[],w:null};games.push(cg)}
+    let bp=false,dp=false;
+    if(!tb){bp=F.ad?(p[r]>=3&&p[r]>p[s]):p[r]>=3;dp=p[0]>=3&&p[0]===p[1]}
+    R[w].pts++;R[s].sp++;if(w===s)R[s].spw++;
+    if(srvOK&&q.f){if(q.f===1){R[s].s1++;if(w===s)R[s].s1w++}else{R[s].s2++;if(w===s)R[s].s2w++}}
+    if(q.o==="ace")R[s].ace++;else if(q.o==="df")R[s].df++;else if(q.o==="w"){R[w].win++;if(q.sh)R[w].shW[q.sh]=(R[w].shW[q.sh]||0)+1}else if(q.o==="fe"||q.o==="ue"){R[l][q.o]++;if(q.sh)R[l].shE[q.sh]=(R[l].shE[q.sh]||0)+1}
+    if(q.n===0||q.n===1){R[q.n].netT++;if(w===q.n)R[q.n].netW++}
+    if(bp){R[s].bpF++;if(w===s)R[s].bpS++}
+    if(dp){R[0].dp++;R[1].dp++;R[w].dpw++}
+    if(tb)R[w].tbp++;
+    run[w]++;run[l]=0;if(run[w]>R[w].stk)R[w].stk=run[w];
+    mom.push(mom[mom.length-1]+(w===0?1:-1));
+    cg.pts.push({w,s,bp,sc:mPtTxt(p,tb,F.ad,s),o:q.o||"",sh:q.sh||"",f:q.f||0});
+    p[w]++;
+    if(tb){if(p[w]>=tbTo&&(F.sd||p[w]-p[l]>=2)){cg.w=w;cg=null;g[w]++;endSet(w,p.slice())}}
+    else if(F.ad?(p[w]>=4&&p[w]-p[l]>=2):p[w]>=4){R[s].sg++;if(w===s)R[s].sgw++;cg.w=w;cg=null;g[w]++;srv=1-srv;p=[0,0];
+      if(g[w]>=F.games&&g[w]-g[l]>=2)endSet(w,null);else if(F.tbAt&&g[0]===F.tbAt&&g[1]===F.tbAt){tb=true;tbTo=F.tbTo;tbF=srv}}
+  }
+  if(m.end&&!done){done=true;win=m.end.w}
+  const nextSrv=tb?tbSrv(p[0]+p[1]):srv;
+  return {sets,sw,g,p,tb,tbTo,mtb,srv:nextSrv,done,win,R,games,mom,setEnd};
+}
+function mPtTxt(p,tb,ad,s){if(tb)return p[s]+"-"+p[1-s];const L=["0","15","30","40"];if(p[0]>=3&&p[1]>=3){if(p[0]===p[1])return ad?"Deuce":"40-40";return p[s]>p[1-s]?"Ad in":"Ad out"}return L[Math.min(3,p[s])]+"-"+L[Math.min(3,p[1-s])]}
+function mCurPts(x,F){if(x.tb)return [String(x.p[0]),String(x.p[1])];const L=["0","15","30","40"],p=x.p;if(p[0]>=3&&p[1]>=3){if(p[0]===p[1])return ["40","40"];return p[0]>p[1]?["AD",""]:["","AD"]}return [L[p[0]],L[p[1]]]}
+function mSetTxt(st,flip){const a=flip?1:0,b=1-a;if(st.mtb)return "["+st.tb[a]+"-"+st.tb[b]+"]";return st.g[a]+"-"+st.g[b]+(st.tb?"("+Math.min(st.tb[0],st.tb[1])+")":"")}
+function mInfo(m){
+  if(m.man){const sc=m.man.sc||"",res=m.man.res||mParseRes(sc);return {score:sc,res,done:true,raw:m.man.s||null}}
+  const x=mReplay(m);let sc=x.sets.map(s=>mSetTxt(s)).join(" ");
+  if(!x.done&&(x.g[0]||x.g[1]||x.p[0]||x.p[1]))sc+=(sc?" ":"")+x.g[0]+"-"+x.g[1]+(x.tb?" TB":"");
+  if(m.end&&m.end.why)sc+=" "+m.end.why.toLowerCase();
+  return {score:sc,res:x.done?(x.win===0?"W":"L"):"",done:x.done,raw:(m.pts||[]).length?x.R:null,x};
+}
+function mParseRes(sc){let a=0,b=0;(String(sc).match(/\d+\s*-\s*\d+/g)||[]).forEach(t=>{const [x,y]=t.split("-").map(Number);if(x>y)a++;else if(y>x)b++});return a>b?"W":b>a?"L":""}
+
+/* ---------- tab ---------- */
+function matchesTab(){
+  const all=mList().slice().sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.ts||0)-(a.ts||0));
+  const pids=[...new Set(all.map(m=>m.pid).filter(Boolean))].filter(P);
+  const ls=MF?all.filter(m=>m.pid===MF):all;
+  const filt=`<label class="pn-l">Player<select data-mf2="flt" dir="auto"><option value="">All players · ${all.length} match${all.length===1?"":"es"}</option>${pids.map(id=>`<option value="${id}" ${id===MF?"selected":""}>${esc(P(id).name)} · ${all.filter(m=>m.pid===id).length}</option>`).join("")}</select></label>`;
+  return `<h1>Matches</h1><button class="pri" data-a="mNew" data-id="${esc(MF)}" style="margin-bottom:14px">+ New match</button>${all.length?filt:""}${MF?mSummary(ls):""}<h2>${MF?"Matches":"All matches"}</h2>`+
+   (ls.length?ls.map(mRow).join(""):`<p class="empty">No matches yet. Tap New match to set the format and start tracking, or to enter the stats after the match.</p>`);
+}
+function mRow(m){const i=mInfo(m),c=i.res==="W"?"var(--ac)":i.res==="L"?"var(--bad)":"var(--mu)",lb=i.res==="W"?"Won":i.res==="L"?"Lost":(m.man?"":(m.pts||[]).length?"In progress":"Not started");
+  return `<div class="row" data-a="openM" data-id="${m.id}"><div style="min-width:0"><b dir="auto">${esc(mMe(m))} <span style="color:var(--mu);font-weight:400">vs</span> ${esc(m.opp||"Opponent")}</b><small>${[m.date,m.event,m.round].filter(Boolean).map(esc).join(" · ")}</small><small style="color:var(--tx);font-weight:600">${esc(i.score||"")}</small></div><div style="display:flex;align-items:center;gap:8px"><span style="background:color-mix(in srgb,${c} 15%,transparent);color:${c};border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;white-space:nowrap">${lb}</span><i>›</i></div></div>`}
+function mAgg(ls){const T=mBlank(),O=mBlank();let n=0;ls.forEach(m=>{const i=mInfo(m);if(!i.raw)return;n++;for(const k in T)if(typeof T[k]==="number"){T[k]+=+i.raw[0][k]||0;O[k]+=+i.raw[1][k]||0}});return {T,O,n}}
+function mSummary(ls){const w=ls.filter(m=>mInfo(m).res==="W").length,l=ls.filter(m=>mInfo(m).res==="L").length,a=mAgg(ls),T=a.T,O=a.O,pc=(x,y)=>y?Math.round(x/y*100)+"%":"-",av=x=>a.n?(x/a.n).toFixed(1):"-";
+  return `<div class="card"><div class="stats"><div><b>${w}-${l}</b>won-lost</div><div><b>${pc(w,w+l)}</b>win rate</div><div><b>${pc(T.pts,T.pts+O.pts)}</b>points won</div></div>${a.n?`<div class="stats" style="margin-top:8px"><div><b>${pc(T.s1,T.sp)}</b>1st serve in</div><div><b>${av(T.win)}</b>winners / match</div><div><b>${av(T.ue)}</b>unforced / match</div></div><small style="margin-top:6px">Averages from ${a.n} match${a.n>1?"es":""} with stats.</small>`:""}</div>`}
+function pMatches(p){const ls=mList().filter(m=>m.pid===p.id).sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+  return `<h2>Matches</h2>${ls.length?mSummary(ls)+ls.slice(0,5).map(mRow).join("")+(ls.length>5?`<button class="mini" data-a="mAllP" data-id="${p.id}" style="width:100%">All ${ls.length} matches</button>`:""):`<p class="empty" style="padding:10px 0">No matches yet.</p>`}<button data-a="mNew" data-id="${p.id}" style="width:100%">+ New match for ${esc(mFirst(p.name))}</button>`}
+
+/* ---------- setup / match format ---------- */
+function mSetup(){
+  const f=MSF,F=f.fmt,ed=!!f.id,sel=(k,opts,v)=>`<select data-mf="${k}">${opts.map(o=>`<option value="${o[0]}" ${String(o[0])===String(v)?"selected":""}>${o[1]}</option>`).join("")}</select>`;
+  const pl=S.players.slice().sort((a,b)=>grpOf(a).localeCompare(grpOf(b))||a.name.localeCompare(b.name));
+  const preOn=(M_PRE.find(x=>JSON.stringify(x[2])===JSON.stringify(F))||[])[0];
+  return `<button class="back" data-a="mBack">‹ ${ed?"Back to match":"Back"}</button><h1>${ed?"Match details":"New match"}</h1>
+  <h2>Players</h2><div class="card"><label class="pn-l">Your player<select data-mf="pid" dir="auto"><option value="">Pick a player…</option>${pl.map(p=>`<option value="${p.id}" ${p.id===f.pid?"selected":""}>${esc(p.name)} · ${esc(grpOf(p))}</option>`).join("")}</select></label>
+  <label class="pn-l">Opponent<input data-mf="opp" dir="auto" list="mopp" value="${esc(f.opp)}" placeholder="Opponent name"></label><datalist id="mopp">${[...new Set(mList().map(m=>m.opp).filter(Boolean).concat(S.players.map(p=>p.name)))].map(n=>`<option value="${esc(n)}">`).join("")}</datalist>
+  <div class="two"><label class="pn-l">Opponent club<input data-mf="oclub" dir="auto" value="${esc(f.oclub)}" placeholder="Club"></label><label class="pn-l">Opponent ranking<input data-mf="orank" value="${esc(f.orank)}" placeholder="e.g. ETF 12"></label></div></div>
+  <h2>Event</h2><div class="card"><div class="two"><label class="pn-l">Date<input type="date" data-mf="date" value="${esc(f.date)}"></label><label class="pn-l">Type${sel("kind",[["Tournament","Tournament"],["League","League / interclub"],["Practice","Practice match"],["Friendly","Friendly"]],f.kind)}</label></div>
+  <label class="pn-l">Event name<input data-mf="event" dir="auto" value="${esc(f.event)}" placeholder="e.g. ETF U10 Grade 2"></label>
+  <div class="two"><label class="pn-l">Round<input data-mf="round" value="${esc(f.round)}" placeholder="R16, QF, SF, F…"></label><label class="pn-l">Category<input data-mf="cat" value="${esc(f.cat)}" placeholder="U10, U12…"></label></div>
+  <div class="two"><label class="pn-l">Surface${sel("surf",[["Clay","Clay"],["Hard","Hard"],["Grass","Grass"],["Carpet","Carpet / indoor"]],f.surf)}</label><label class="pn-l">Ball${sel("ball",[["Red","Red"],["Orange","Orange"],["Green","Green"],["Yellow","Yellow"]],f.ball)}</label></div></div>
+  <h2>Match format</h2><div class="card"><div class="pn-chips" style="flex-wrap:wrap">${M_PRE.map(x=>`<button class="pn-chip ${x[0]===preOn?"on":""}" data-a="mPre" data-k="${x[0]}">${x[1]}</button>`).join("")}</div>
+  <div class="two"><label class="pn-l">Sets${sel("sets",[[1,"1 set"],[3,"Best of 3"],[5,"Best of 5"]],F.sets)}</label><label class="pn-l">Games per set${sel("games",[[0,"Tiebreak only"],[3,"3"],[4,"4"],[5,"5"],[6,"6"],[8,"8 (pro set)"],[10,"10 (pro set)"]],F.games)}</label></div>
+  ${F.games?`<div class="two"><label class="pn-l">Tiebreak at${sel("tbAt",[[0,"No tiebreak (win by 2)"]].concat([2,3,4,5,6,8,10].filter(n=>n<=F.games).map(n=>[n,n+"-"+n])),F.tbAt)}</label><label class="pn-l">Tiebreak to${sel("tbTo",[[5,"5"],[7,"7"],[10,"10"]],F.tbTo)}</label></div>`:`<label class="pn-l">Tiebreak to${sel("tbTo",[[7,"7"],[10,"10"]],F.tbTo)}</label>`}
+  <div class="two">${F.sets>1?`<label class="pn-l">Deciding set${sel("fin",[["full","Full set"],["mtb10","Match tiebreak to 10"],["mtb7","Match tiebreak to 7"]],F.fin)}</label>`:""}<label class="pn-l">Game scoring${sel("ad",[[1,"Advantage"],[0,"No-ad (deciding point)"]],F.ad)}</label></div>
+  <label style="display:flex;gap:8px;align-items:center;font-size:14px;margin:2px 0 6px"><input type="checkbox" data-mf="sd" ${F.sd?"checked":""} style="width:auto;margin:0"> Sudden death in tiebreaks (first to ${F.tbTo})</label>
+  <small>${esc(mFmtTxt(F))}</small></div>
+  ${ed?"":`<h2>How to record</h2><div class="card"><div class="seg">${[["live","Track live"],["man","Enter stats after"]].map(x=>`<button data-a="mSet" data-k="mode" data-v="${x[0]}" class="${f.mode===x[0]?"on":""}">${x[1]}</button>`).join("")}</div>`}
+  ${(ed?!f.man:f.mode==="live")?`${ed?`<h2>Tracking</h2><div class="card">`:""}<label class="pn-l">Tracking level${sel("lvl",Object.entries(M_LV),f.lvl)}</label><small>${f.lvl==="score"?"Tap who won each point. Gives the score, points won and pressure points.":f.lvl==="serve"?"Record 1st / 2nd serve, aces and double faults, then who won the point. Gives full serve and return stats.":"Everything in Serve & points, plus how each point ended (winner, forced or unforced error), the shot, and who was at the net."}</small>
+  <label class="pn-l" style="margin-top:8px">First to serve${sel("fs",[[0,esc(f.pid&&P(f.pid)?P(f.pid).name:"Your player")],[1,esc(f.opp||"Opponent")]],f.fs)}</label></div>`:(ed?"":`<small>You'll get a form for the final score and every stat (serve, return, winners, errors, net, break points).</small></div>`)}
+  <h2>Notes</h2><textarea data-mf="notes" dir="auto" placeholder="Game plan, conditions, what worked">${esc(f.notes)}</textarea>
+  <button class="pri" data-a="mSave">${ed?"Save details":f.mode==="live"?"Start match":"Next: enter stats"}</button>`;
+}
+function mBlankForm(pid){return {pid:pid||"",opp:"",oclub:"",orank:"",date:ltoday(),kind:"Tournament",event:"",round:"",cat:"",surf:"Clay",ball:"Yellow",fmt:Object.assign({},M_PRE[1][2]),mode:"live",lvl:"serve",fs:0,notes:""}}
+
+/* ---------- match screen ---------- */
+function matchView(){
+  const m=mGet(view.id);if(!m){view=null;return""}
+  const i=mInfo(m),sub=MV&&MV.id===m.id?MV.sub:(m.man||i.done?"stats":"track");
+  const tabs=m.man?[["stats","Stats"],["edit","Edit stats"],["info","Details"]]:[["track",i.done?"Score":"Track"],["stats","Stats"],["pts","Points"],["info","Details"]];
+  const head=`<button class="back" data-a="mBack">‹ Back</button><h1 dir="auto" style="margin-bottom:4px">${esc(mFirst(mMe(m)))} vs ${esc(m.opp||"Opponent")}</h1><small style="margin-bottom:10px">${[m.date,m.kind,m.event,m.round,m.cat].filter(Boolean).map(esc).join(" · ")}<br>${esc(mFmtTxt(m.fmt))}</small>
+  <div class="seg">${tabs.map(t=>`<button data-a="mSub" data-v="${t[0]}" class="${sub===t[0]?"on":""}">${t[1]}</button>`).join("")}</div>`;
+  let body="";
+  if(sub==="track")body=mBoard(m,i.x)+mInput(m,i.x);
+  else if(sub==="stats")body=(m.man?`<div class="card" style="text-align:center"><b style="font-size:22px">${esc(i.score||"-")}</b><small>${i.res==="W"?esc(mMe(m))+" won":i.res==="L"?esc(m.opp||"Opponent")+" won":""}</small></div>`:mBoard(m,i.x,true))+mStats(m,i);
+  else if(sub==="pts")body=mPoints(m,i.x);
+  else if(sub==="edit")body=mManForm(m);
+  else body=mDetails(m);
+  return head+body;
+}
+function mBoard(m,x,mini){
+  const nm=[mFirst(mMe(m)),m.opp||"Opponent"],cp=x.done?["",""]:mCurPts(x,m.fmt),cols=x.sets.length+(x.done?0:1);
+  const cell=(t,b)=>`<td style="text-align:center;min-width:30px;padding:6px 4px;font-weight:${b?800:500};font-size:18px">${t}</td>`;
+  const row=k=>`<tr><td style="padding:6px 4px;width:100%"><div style="display:flex;align-items:center;gap:6px;font-weight:700" dir="auto">${!x.done&&x.srv===k?`<span title="Serving" style="width:10px;height:10px;border-radius:50%;background:#d9ec3c;border:1px solid #9aa81c;flex:none"></span>`:`<span style="width:10px;flex:none"></span>`}${esc(nm[k])}${x.done&&x.win===k?' <span style="color:var(--ac)">✓</span>':""}</div></td>${x.sets.map(s=>cell(s.mtb?s.tb[k]:s.g[k]+(s.tb&&!s.mtb&&s.tb[k]<s.tb[1-k]?`<sup style="font-size:10px">${s.tb[k]}</sup>`:""),s.g[k]>s.g[1-k])).join("")}${x.done?"":cell(x.tb&&x.mtb?"-":x.g[k],0)}${x.done?"":`<td style="text-align:center;min-width:44px;padding:6px;background:var(--ac2);color:var(--ac);font-weight:800;font-size:18px;border-radius:8px">${cp[k]}</td>`}</tr>`;
+  const st=x.done?(m.end?(m.end.why||"Ended")+" · "+esc(nm[x.win])+" wins":"Match finished · "+esc(nm[x.win])+" wins"):x.tb?(x.mtb?"Match tiebreak":"Tiebreak")+" to "+x.tbTo:"Set "+(x.sets.length+1);
+  return `<div class="card" style="padding:10px"><table style="width:100%;border-collapse:collapse">${row(0)}${row(1)}</table><small style="text-align:center;margin-top:4px">${st}</small></div>`;
+}
+function mInput(m,x){
+  if(x.done)return `<div class="card"><p style="margin:0 0 8px">${m.end?"Match ended early.":"Match complete."} See the Stats tab for the full breakdown.</p><button data-a="mUndo" style="width:100%">↶ Undo last point${m.end?" / reopen match":""}</button></div>`;
+  const nm=[mFirst(mMe(m)),mFirst(m.opp||"Opponent")],s=x.srv,lvl=m.lvl,big='style="padding:16px 6px;font-weight:700;font-size:16px"';
+  let h="";
+  if(lvl==="score"||LV.st==="rally"){
+    if(lvl==="full"){
+      h+=`<div class="card"><small style="margin-bottom:6px">${LV.f===2?"2nd serve in":"1st serve in"} · optional: last shot and who was at the net</small><div class="pn-chips" style="flex-wrap:wrap">${M_SH.filter(z=>z[0]!=="sv").map(z=>`<button class="pn-chip ${LV.sh===z[0]?"on":""}" data-a="mLv" data-k="sh" data-v="${z[0]}">${z[1]}</button>`).join("")}</div>
+      <div class="seg">${[[-1,"Nobody at net"],[0,nm[0]+" at net"],[1,nm[1]+" at net"]].map(z=>`<button data-a="mLv" data-k="n" data-v="${z[0]}" class="${LV.n===z[0]?"on":""}" style="font-size:13px">${esc(z[1])}</button>`).join("")}</div></div>
+      <div class="two">${[0,1].map(w=>`<div class="card" style="padding:8px"><b dir="auto" style="display:block;text-align:center;margin-bottom:6px">Point ${esc(nm[w])}</b>${[["w","Winner"],["fe","Forced error by "+nm[1-w]],["ue","Unforced error by "+nm[1-w]]].map(o=>`<button data-a="mPt" data-w="${w}" data-o="${o[0]}" style="width:100%;margin-bottom:6px;padding:12px 4px;${o[0]==="w"?"background:var(--ac2);color:var(--ac);font-weight:700;border-color:var(--ac)":""}">${esc(o[1])}</button>`).join("")}</div>`).join("")}</div>`;
+    }else h+=`<div class="card">${lvl==="score"?"":`<small style="margin-bottom:6px;text-align:center">${LV.f===2?"2nd":"1st"} serve in · who won the point?</small>`}<div class="two"><button data-a="mPt" data-w="0" ${big}>Point ${esc(nm[0])}</button><button data-a="mPt" data-w="1" ${big}>Point ${esc(nm[1])}</button></div></div>`;
+  }else{
+    h+=`<div class="card"><small style="text-align:center;margin-bottom:6px">${esc(nm[s])} serving · <b style="display:inline;color:var(--tx)">${LV.f===2?"2nd serve":"1st serve"}</b></small><div class="two" style="grid-template-columns:1fr 1fr 1fr"><button data-a="mSv" data-v="ace" ${big}>Ace</button><button data-a="mSv" data-v="in" ${big} class="pri">In</button><button data-a="mSv" data-v="flt" ${big} style="padding:16px 6px;font-weight:700;font-size:16px;color:var(--bad)">${LV.f===2?"Double fault":"Fault"}</button></div></div>`;
+  }
+  return h+`<div class="two"><button data-a="mUndo">↶ Undo</button><button data-a="mSub" data-v="stats">View stats</button></div>
+  <details class="card" style="margin-top:10px"><summary>End match early</summary><select id="m_ew"><option value="0">${esc(nm[0])} wins</option><option value="1">${esc(nm[1])} wins</option></select><select id="m_ey"><option>Retired</option><option>Walkover</option><option>Time limit</option><option>Default</option></select><button data-a="mEnd" style="width:100%">End match</button></details>`;
+}
+/* head-to-head stats (SmashPoint-style Service / Return / Points) */
+function mStats(m,i){
+  const raw=i.raw;if(!raw)return `<p class="empty">${m.man?"No stats entered yet. Use Edit stats.":"No points tracked yet."}</p>`;
+  const A=raw[0],B=raw[1],man=!!m.man,srvOK=man||m.lvl!=="score",outOK=man||m.lvl==="full";
+  const pc=(a,b)=>b?{t:Math.round(a/b*100)+"%",s:a+"/"+b,v:a/b}:null,ct=(a,on)=>on?{t:String(a),v:a}:null;
+  const nmA=mFirst(mMe(m)),nmB=mFirst(m.opp||"Opponent");
+  const sec=(title,rows)=>{const rr=rows.filter(r=>r[1]||r[2]);if(!rr.length)return"";return `<h2>${title}</h2><div class="card" style="padding:6px 12px">${rr.map(r=>{const a=r[1],b=r[2],va=a?a.v:0,vb=b?b.v:0,lo=r[3],best=va===vb?-1:(lo?(va<vb?0:1):(va>vb?0:1)),tot=Math.max(0,va)+Math.max(0,vb)||1;
+    return `<div style="padding:7px 0;border-top:1px solid var(--bd)"><div style="display:flex;justify-content:space-between;align-items:baseline;font-size:14px"><b style="${best===0?"color:var(--ac)":""}">${a?a.t:"-"}${a&&a.s?`<span style="font-weight:400;color:var(--mu);font-size:12px"> ${a.s}</span>`:""}</b><span style="color:var(--mu);font-size:13px;text-align:center">${r[0]}</span><b style="text-align:right;${best===1?"color:var(--ac)":""}">${b&&b.s?`<span style="font-weight:400;color:var(--mu);font-size:12px">${b.s} </span>`:""}${b?b.t:"-"}</b></div><div style="display:flex;gap:3px;margin-top:4px;height:5px"><div style="flex:1;display:flex;justify-content:flex-end;background:var(--bd);border-radius:3px;overflow:hidden"><i style="width:${(r[4]?Math.min(1,va):Math.max(0,va)/tot)*100}%;background:${best===0?"var(--ac)":"var(--mu)"}"></i></div><div style="flex:1;background:var(--bd);border-radius:3px;overflow:hidden"><i style="display:block;height:100%;width:${(r[4]?Math.min(1,vb):Math.max(0,vb)/tot)*100}%;background:${best===1?"var(--ac)":"var(--mu)"}"></i></div></div></div>`}).join("")}</div>`};
+  const tot=A.pts+B.pts;
+  let h=`<div class="card" style="padding:8px 12px;display:flex;justify-content:space-between;font-weight:700"><span dir="auto">${esc(nmA)}</span><span dir="auto">${esc(nmB)}</span></div>`;
+  h+=sec("Service",[["Aces",ct(A.ace,srvOK),ct(B.ace,srvOK)],["Double faults",ct(A.df,srvOK),ct(B.df,srvOK),1],["1st serve in",srvOK&&pc(A.s1,A.sp),srvOK&&pc(B.s1,B.sp),0,1],["1st serve points won",pc(A.s1w,A.s1),pc(B.s1w,B.s1),0,1],["2nd serve points won",pc(A.s2w,A.s2),pc(B.s2w,B.s2),0,1],["Service points won",pc(A.spw,A.sp),pc(B.spw,B.sp),0,1],["Break points saved",pc(A.bpS,A.bpF),pc(B.bpS,B.bpF),0,1],["Service games won",pc(A.sgw,A.sg),pc(B.sgw,B.sg),0,1]]);
+  h+=sec("Return",[["Return points won",pc(B.sp-B.spw,B.sp),pc(A.sp-A.spw,A.sp),0,1],["1st serve return won",pc(B.s1-B.s1w,B.s1),pc(A.s1-A.s1w,A.s1),0,1],["2nd serve return won",pc(B.s2-B.s2w,B.s2),pc(A.s2-A.s2w,A.s2),0,1],["Break points won",pc(B.bpF-B.bpS,B.bpF),pc(A.bpF-A.bpS,A.bpF),0,1],["Return games won",pc(B.sg-B.sgw,B.sg),pc(A.sg-A.sgw,A.sg),0,1]]);
+  h+=sec("Points",[["Total points won",pc(A.pts,tot),pc(B.pts,tot),0,1],["Winners",ct(A.win,outOK),ct(B.win,outOK)],["Forced errors",ct(A.fe,outOK),ct(B.fe,outOK),1],["Unforced errors",ct(A.ue,outOK),ct(B.ue,outOK),1],["Winners − unforced",outOK&&{t:String(A.win-A.ue),v:A.win-A.ue},outOK&&{t:String(B.win-B.ue),v:B.win-B.ue}],["Net points won",pc(A.netW,A.netT),pc(B.netW,B.netT),0,1],["Deuce / deciding pts won",pc(A.dpw,A.dp),pc(B.dpw,B.dp),0,1],["Tiebreak points won",A.tbp+B.tbp?ct(A.tbp,1):null,A.tbp+B.tbp?ct(B.tbp,1):null],["Longest point streak",man?null:ct(A.stk,1),man?null:ct(B.stk,1)]]);
+  if(!man&&outOK){const sh=(o,lab)=>{const e=Object.entries(o).sort((a,b)=>b[1]-a[1]);return e.length?`<small><b style="display:inline;color:var(--tx)">${lab}:</b> ${e.map(z=>((M_SH.find(s=>s[0]===z[0])||[0,z[0]])[1])+" "+z[1]).join(" · ")}</small>`:""},bl=[[A,nmA],[B,nmB]].map(z=>sh(z[0].shW,z[1]+" winners")+sh(z[0].shE,z[1]+" errors")).join("");if(bl)h+=`<h2>By shot</h2><div class="card">${bl}</div>`}
+  if(!man&&i.x&&i.x.mom.length>2)h+=mMomentum(i.x,nmA,nmB);
+  return h;
+}
+function mMomentum(x,a,b){const v=x.mom,n=v.length-1,mx=Math.max(3,...v.map(Math.abs)),W=300,H=110,X=k=>k/n*W,Y=d=>H/2-d/mx*(H/2-6);
+  const line=v.map((d,k)=>(k?"L":"M")+X(k).toFixed(1)+" "+Y(d).toFixed(1)).join("");
+  return `<h2>Momentum</h2><div class="card"><svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block" role="img" aria-label="Point-by-point momentum"><rect width="${W}" height="${H/2}" fill="var(--ac2)"/><line x1="0" x2="${W}" y1="${H/2}" y2="${H/2}" stroke="var(--bd)"/>${x.setEnd.map(k=>`<line x1="${X(k)}" x2="${X(k)}" y1="0" y2="${H}" stroke="var(--mu)" stroke-dasharray="3 3" stroke-width=".8"/>`).join("")}<path d="${line}" fill="none" stroke="var(--ac)" stroke-width="2" stroke-linejoin="round"/></svg><small>Line rises when ${esc(a)} wins a point, falls when ${esc(b)} does. Dashed lines = end of a set.</small></div>`}
+function mPoints(m,x){if(!x.games.length)return `<p class="empty">No points yet.</p>`;const nm=[mFirst(mMe(m)),mFirst(m.opp||"Opponent")],O={ace:"Ace",df:"Double fault",w:"Winner",fe:"Forced error",ue:"Unforced error"};
+  let set=-1,gi=0;return x.games.slice().map((g,k)=>{let h="";if(g.set!==set){set=g.set;gi=0;h+=`<h2>Set ${set+1}</h2>`}gi++;const br=!g.tb&&g.w!=null&&g.w!==g.srv;
+  return h+`<details class="card" style="padding:10px 12px"><summary style="display:flex;justify-content:space-between;gap:8px"><span>${g.tb?"Tiebreak":"Game "+gi} · ${esc(nm[g.srv])} serving</span><span style="color:${g.w==null?"var(--mu)":g.w===0?"var(--ac)":"var(--bad)"}">${g.w==null?"in play":(br?"Break · ":"")+esc(nm[g.w])}</span></summary>${g.pts.map(p=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-top:1px solid var(--bd);font-size:14px"><span style="color:var(--mu);min-width:58px">${p.sc}</span><span style="flex:1">${p.f===2&&p.o!=="df"?"2nd · ":""}${O[p.o]||""}${p.sh?" · "+((M_SH.find(s=>s[0]===p.sh)||[0,p.sh])[1]):""}${p.bp?' <span class="tag" style="font-size:11px">BP</span>':""}</span><b style="color:${p.w===0?"var(--ac)":"var(--bad)"}">${esc(nm[p.w])}</b></div>`).join("")}</details>`}).join("")}
+function mDetails(m){const p=P(m.pid);return `<div class="card">${[["Player",mMe(m)+(p&&p.team?" · "+p.team:"")],["Opponent",[m.opp,m.oclub,m.orank].filter(Boolean).join(" · ")],["Date",m.date],["Type",m.kind],["Event",m.event],["Round",m.round],["Category",m.cat],["Surface",m.surf],["Ball",m.ball],["Format",mFmtTxt(m.fmt)],["Recording",m.man?"Stats entered after the match":M_LV[m.lvl]+" · "+(m.pts||[]).length+" points"]].filter(r=>r[1]).map(r=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-top:1px solid var(--bd);font-size:14px"><span style="color:var(--mu)">${r[0]}</span><span dir="auto" style="text-align:right">${esc(r[1])}</span></div>`).join("")}</div>
+  ${m.notes?`<h2>Notes</h2><div class="card" dir="auto" style="white-space:pre-wrap">${esc(m.notes)}</div>`:""}<button data-a="mEdit" style="width:100%">✎ Edit details & format</button>
+  <button class="del" data-a="mDel" data-id="${m.id}">${arm===m.id?"Tap again to delete this match":"Delete match"}</button>`}
+var M_MF=[["Service",[["sp","Service points played"],["s1","1st serves in"],["s1w","1st serve points won"],["s2w","2nd serve points won"],["ace","Aces"],["df","Double faults"],["bpF","Break points faced"],["bpS","Break points saved"],["sg","Service games played"],["sgw","Service games won"]]],["Points",[["pts","Total points won"],["win","Winners"],["fe","Forced errors"],["ue","Unforced errors"],["netT","Net points played"],["netW","Net points won"]]]];
+function mManForm(m){const s=m.man.s||[{},{}],nm=[mFirst(mMe(m)),mFirst(m.opp||"Opponent")];
+  return `<div class="card"><label class="pn-l">Final score (your player first)<input id="mm_sc" value="${esc(m.man.sc||"")}" placeholder="e.g. 6-4 3-6 10-7" inputmode="text"></label><label class="pn-l">Result<select id="mm_res"><option value="">From the score</option><option value="W" ${m.man.res==="W"?"selected":""}>${esc(nm[0])} won</option><option value="L" ${m.man.res==="L"?"selected":""}>${esc(nm[1])} won</option></select></label></div>
+  ${M_MF.map(g=>`<h2>${g[0]}</h2><div class="card" style="padding:8px 12px"><div style="display:grid;grid-template-columns:1fr 64px 64px;gap:6px;align-items:center;font-size:12px;color:var(--mu);font-weight:700"><span></span><span style="text-align:center" dir="auto">${esc(nm[0])}</span><span style="text-align:center" dir="auto">${esc(nm[1])}</span></div>${g[1].map(f=>`<div style="display:grid;grid-template-columns:1fr 64px 64px;gap:6px;align-items:center;border-top:1px solid var(--bd);padding:3px 0"><span style="font-size:14px">${f[1]}</span>${[0,1].map(k=>`<input type="number" inputmode="numeric" min="0" data-mm="${k}:${f[0]}" value="${s[k]&&s[k][f[0]]!=null?s[k][f[0]]:""}" style="margin:0;padding:7px;text-align:center">`).join("")}</div>`).join("")}</div>`).join("")}
+  <small>Leave a box empty if you didn't count it. 2nd serve points = service points − 1st serves in. Return stats are worked out from the other player's serve.</small>
+  <button class="pri" data-a="mManSave" style="margin-top:10px">Save stats</button>`}
+
+/* ---------- actions ---------- */
+function mCommit(m,q){(m.pts=m.pts||[]).push(q);LV={f:1,st:"serve",sh:"",n:-1};m.ts=Date.now();save();const x=mReplay(m);if(x.done){m.end=m.end||null;setStat("Match finished · "+(x.win===0?mMe(m):m.opp||"Opponent")+" wins")}render()}
+Object.assign(act,{
+  openM(d){ret=view&&view.type==="player"?view.id:null;arm=null;LV={f:1,st:"serve",sh:"",n:-1};MV=null;view={type:"match",id:d.id};window.scrollTo(0,0);render()},
+  mNew(d){MSF=mBlankForm(d.id||"");if(view&&view.type==="player")ret=view.id;view={type:"mset"};window.scrollTo(0,0);render()},
+  mEdit(){const m=mGet(view.id);if(!m)return;MSF=JSON.parse(JSON.stringify({id:m.id,pid:m.pid,opp:m.opp||"",oclub:m.oclub||"",orank:m.orank||"",date:m.date||"",kind:m.kind||"Tournament",event:m.event||"",round:m.round||"",cat:m.cat||"",surf:m.surf||"Clay",ball:m.ball||"Yellow",fmt:m.fmt,lvl:m.lvl||"serve",fs:m.fs||0,notes:m.notes||"",man:!!m.man}));view={type:"mset",back:m.id};window.scrollTo(0,0);render()},
+  mBack(){arm=null;if(view&&view.type==="mset"&&view.back&&mGet(view.back)){view={type:"match",id:view.back};render();return}act.back()},
+  mAllP(d){MF=d.id;tab="match";view=null;ret=null;window.scrollTo(0,0);render()},
+  mPre(d){const p=M_PRE.find(x=>x[0]===d.k);if(p){MSF.fmt=Object.assign({},p[2]);if(MSF.fmt.ball)MSF.ball=MSF.fmt.ball}render()},
+  mSet(d){MSF[d.k]=d.v;render()},
+  mSave(){const f=MSF;if(!f.pid){alert("Pick your player first.");return}
+    if(f.id){const m=mGet(f.id);if(!m)return;["pid","opp","oclub","orank","date","kind","event","round","cat","surf","ball","fmt","lvl","fs","notes"].forEach(k=>m[k]=k==="fmt"?Object.assign({},f.fmt):f[k]);m.ts=Date.now();save();view={type:"match",id:m.id};render();setStat("Match details saved");return}
+    const m={id:uid(),pid:f.pid,opp:f.opp.trim(),oclub:f.oclub.trim(),orank:f.orank.trim(),date:f.date||ltoday(),kind:f.kind,event:f.event.trim(),round:f.round.trim(),cat:f.cat.trim(),surf:f.surf,ball:f.ball,fmt:Object.assign({},f.fmt),lvl:f.lvl,fs:+f.fs||0,pts:[],end:null,notes:f.notes,ts:Date.now()};
+    if(f.mode==="man")m.man={sc:"",res:"",s:[{},{}]};
+    mList().push(m);save();LV={f:1,st:"serve",sh:"",n:-1};MV={id:m.id,sub:m.man?"edit":"track"};view={type:"match",id:m.id};window.scrollTo(0,0);render()},
+  mSub(d){MV={id:view.id,sub:d.v};render()},
+  mSv(d){const m=mGet(view.id);if(!m)return;const x=mReplay(m);
+    if(d.v==="ace"){mCommit(m,{w:x.srv,f:LV.f,o:"ace",sh:"sv"});return}
+    if(d.v==="flt"){if(LV.f===1){LV.f=2;render()}else mCommit(m,{w:1-x.srv,f:2,o:"df"});return}
+    LV.st="rally";render()},
+  mLv(d){if(d.k==="n")LV.n=+d.v;else LV.sh=LV.sh===d.v?"":d.v;render()},
+  mPt(d){const m=mGet(view.id);if(!m)return;const q={w:+d.w};if(m.lvl!=="score")q.f=LV.f;if(m.lvl==="full"){if(d.o)q.o=d.o;if(LV.sh)q.sh=LV.sh;if(LV.n>=0)q.n=LV.n}mCommit(m,q)},
+  mUndo(){const m=mGet(view.id);if(!m)return;if(m.end){m.end=null;save();render();return}if(LV.st==="rally"||LV.f===2){LV={f:1,st:"serve",sh:"",n:-1};render();return}if((m.pts||[]).length){m.pts.pop();m.ts=Date.now();save();render()}},
+  mEnd(){const m=mGet(view.id);if(!m)return;const w=+val("#m_ew"),y=val("#m_ey");if(!confirm("End the match now: "+(w===0?mMe(m):m.opp||"Opponent")+" wins ("+y+")?"))return;m.end={w,why:y};m.ts=Date.now();save();MV={id:m.id,sub:"stats"};render()},
+  mManSave(){const m=mGet(view.id);if(!m||!m.man)return;const s=[{},{}];document.querySelectorAll("[data-mm]").forEach(i=>{const [k,f]=i.dataset.mm.split(":");if(i.value!=="")s[+k][f]=Math.max(0,+i.value||0)});
+    s.forEach(o=>{const b=mBlank();for(const k in b)if(typeof b[k]==="number"&&o[k]==null)o[k]=0;o.s2=Math.max(0,o.sp-o.s1);o.spw=o.s1w+o.s2w;if(!o.pts&&s.length)o.pts=0});
+    m.man={sc:val("#mm_sc"),res:val("#mm_res"),s};m.ts=Date.now();save();MV={id:m.id,sub:"stats"};render();setStat("Stats saved")},
+  mDel(d){if(arm!==d.id){arm=d.id;render();return}arm=null;S.matches=mList().filter(x=>x.id!==d.id);save();view=null;if(ret&&P(ret)){view={type:"player",id:ret};ret=null}render()}
+});
+document.addEventListener("input",e=>{const k=e.target.dataset&&e.target.dataset.mf;if(!k||!MSF)return;if(["sets","games","tbAt","tbTo","ad","fin","sd"].includes(k)){MSF.fmt[k]=k==="fin"?e.target.value:k==="sd"?(e.target.checked?1:0):+e.target.value;if(k==="games"){const g=+e.target.value;MSF.fmt.tbAt=g?Math.min(MSF.fmt.tbAt||g,g)||g:0;if(!g&&MSF.fmt.tbTo<7)MSF.fmt.tbTo=10}}else MSF[k]=k==="fs"?+e.target.value:e.target.value});
+document.addEventListener("change",e=>{const t=e.target;if(t.dataset&&t.dataset.mf&&MSF&&(t.tagName==="SELECT"||t.type==="checkbox"))render();if(t.dataset&&t.dataset.mf2==="flt"){MF=t.value;render()}});
+
 const PN=(()=>{
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const BLOCKS=[{k:'warmup',n:'Warmup',c:'var(--b1)',t:20},{k:'drill1',n:'Drill 1',c:'var(--b2)',t:15},{k:'drill2',n:'Drill 2',c:'var(--b3)',t:15},{k:'gameplay',n:'Gameplay',c:'var(--b4)',t:40}];
