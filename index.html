@@ -44,6 +44,9 @@ nav button.on{color:var(--ac);font-weight:700}
 .bar{display:flex;align-items:center;gap:8px;margin:4px 0;font-size:14px}.bar b{width:78px;font-weight:500}
 .bar div{flex:1;height:8px;background:var(--bd);border-radius:6px;overflow:hidden}.bar div i{display:block;height:100%;background:var(--ac)}
 .sk{display:flex;align-items:center;gap:10px;margin:6px 0}.sk b{width:78px;font-weight:500}.sk input{margin:0;padding:0}.sk output{width:22px;text-align:right}
+.pseg{display:flex;gap:4px;background:var(--card);border:1px solid var(--bd);border-radius:999px;padding:4px;margin:0 0 12px}.pseg button{flex:1;border:0;border-radius:999px;padding:7px 10px;font-size:14px;font-weight:600;background:transparent;color:var(--mu)}.pseg button.on{background:var(--ac);color:#fff}
+.etfl button,.etfbox button{width:auto;flex:none;margin:0}.etfl{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:5px;font-size:12px;color:var(--mu)}.etfl.on{color:var(--ac)}.etfbox{margin:0 0 12px;padding:10px 12px}
+.etfrk{min-width:44px;text-align:center;background:var(--ac2);color:var(--ac);border-radius:999px;padding:3px 10px;font-size:14px;font-weight:800}.etfrk.no{background:transparent;color:var(--mu);font-weight:600}
 .tag{display:inline-block;background:var(--ac2);color:var(--ac);border-radius:8px;padding:2px 8px;font-size:13px;margin-right:4px}
 .top{display:flex;justify-content:space-between;align-items:flex-start}.top .back{padding-bottom:0}.mini{padding:4px 12px;font-size:13px;border-radius:8px}
 .chips{display:flex;gap:6px;overflow-x:auto;margin:0 0 12px;padding-bottom:4px}
@@ -205,7 +208,7 @@ function playersTab(){
   <details class="card"><summary>Add player</summary><input id="pn" dir="auto" placeholder="Player name"><input id="pt" list="tl" placeholder="Team (leave empty for an individual player)" value="${g===NONE?"":esc(g)}">${teamList()}
   <select id="pl"><option>Beginner</option><option>Intermediate</option><option>Advanced</option><option>Competition</option></select>
   <input id="pc" placeholder="Parent contact (optional)"><label class="pn-l">Registration date<input id="prg" type="date" value="${ltoday()}"></label><button class="pri" data-a="addP">Add player</button></details>
-  <div id="plist">${playersList()}</div>`;
+  <div class="pseg" role="tablist"><button class="${S.pvw!=="etf"?"on":""}" data-a="pvw" data-v="list">Players</button><button class="${S.pvw==="etf"?"on":""}" data-a="pvw" data-v="etf">ETF rankings</button></div><div id="plist">${S.pvw==="etf"?etfRankList():playersList()}</div>`;
 }
 function renameP(id,nn){const p=S.players.find(x=>x.id===id);nn=(nn||"").trim();if(!p||!nn||nn===p.name)return false;const on=p.name;S.sessions.forEach(s=>{if(s.att&&s.att[id]!==undefined&&s.title&&!(s.team||"")){s.title=s.title.split(" & ").map(t=>t===on?nn:t).join(" & ")}});p.name=nn;return true}
 function mergePlayers(a,k){const A=S.players.find(p=>p.id===a),B=S.players.find(p=>p.id===k);if(!A||!B||a===k)return false;
@@ -356,14 +359,57 @@ function dashTab(){
   return `${heroHtml()}<div class="two"><select data-f="dashm" aria-label="Month">${mons.map(m=>`<option value="${m}" ${m===ym?"selected":""}>${monLbl(m)}</option>`).join("")}</select><span></span></div><small>Calendar month: ${monLbl(ym)}. Late counts as attended. The chart counts players with at least one present or late mark in the month.</small><div style="height:10px"></div>${cards||'<p class="empty">No teams yet.</p>'}${indCard}${chart}`;
 }
 function plansTab(){return plannerTab()}
-function etfSec(p){if(!p.etf)return"";const d=ETFX[String(p.etf).trim()]||p.etfd,lk=p.etf?`<a href="${d&&d.url?esc(d.url):"https://etf.tournamentsoftware.com/find/player?q="+esc(p.etf)}" target="_blank" rel="noopener">Open on the ETF site</a>`:"";
-  if(!d)return `<h2>ETF</h2><div class="card"><small>ETF ID ${esc(p.etf)} · no results yet. They update every night at 12:30 am.</small></div>`;
-  const rk=(d.rank||[]).length?`<table style="border-collapse:collapse;width:100%;font-size:13px"><tr style="text-align:left"><th>Category</th><th>Rank</th><th>Singles</th><th>Doubles</th><th>Combined</th></tr>${d.rank.map(r=>`<tr><td style="padding:3px 0"><b>${esc(r[0])}</b></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td></tr>`).join("")}</table>`:"";
-  const rs=(d.res||[]).length?`<h3 style="font-size:14px;margin:12px 0 4px">Recent tournaments</h3>${d.res.slice(0,10).map(r=>`<div style="display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:3px 0;border-top:1px solid var(--bd)"><span dir="auto">${esc(r[1])} <small>${esc(r[0])} · wk ${esc(r[2])}</small></span><span style="white-space:nowrap"><b>${esc(r[3])}</b> · ${r[4]} pts</span></div>`).join("")}`:"";
-  const ms=(d.matches||[]).length?`<h3 style="font-size:14px;margin:12px 0 4px">Latest matches</h3>${d.matches.map(m=>`<div style="font-size:13px;padding:4px 0;border-top:1px solid var(--bd)"><b style="color:${m[3]==="W"?"var(--ac)":"var(--bad)"}">${m[3]}</b> <span dir="auto">${esc(m[2])}</span> <b>${esc(m[4])}</b><br><small dir="auto">${esc(m[0])} · ${esc(m[1])} · ${esc(m[5]||"")}</small></div>`).join("")}`:"";
-  return `<h2>ETF</h2><div class="card"><small>ETF ID ${esc(p.etf)} · ranking week ${esc(d.as||"")}${d.upd?" · updated "+esc(d.upd):""} ${lk}</small><div style="height:6px"></div>${d.note?`<p style="margin:0 0 6px;font-size:13px">${esc(d.note)}</p>`:""}${rk}${rs}${ms}</div>`}
+/* ---------- ETF data: rankings + linking live matches to ETF matches ---------- */
+const etfD=p=>p&&p.etf?(ETFX[String(p.etf).trim()]||p.etfd||null):null;
+const etfK=e=>[e[0],e[2],e[5]||""].join("|");
+const etfMs=p=>{const d=etfD(p);return d&&Array.isArray(d.matches)?d.matches:[]};
+const etfDays=(a,b)=>{const x=Date.parse(a+"T12:00:00"),y=Date.parse(b+"T12:00:00");return isNaN(x)||isNaN(y)?99:Math.abs(x-y)/864e5};
+function etfSim(a,b){a=norm(a).replace(/[^\p{L}\p{N} ]/gu," ").trim();b=norm(b).replace(/[^\p{L}\p{N} ]/gu," ").trim();if(!a||!b)return 0;if(a===b||a.includes(b)||b.includes(a))return 2;const A=a.split(/\s+/).filter(t=>t.length>2),B=new Set(b.split(/\s+/).filter(t=>t.length>2));return A.some(t=>B.has(t))?1:0}
+const etfLinkedM=(p,e)=>mList().find(m=>m.pid===p.id&&m.etfk===etfK(e));
+const etfOfM=m=>{if(!m||!m.etfk)return null;const p=P(m.pid);return etfMs(p).find(e=>etfK(e)===m.etfk)||null};
+/* best guess: your unlinked match for this player, within 3 days and same opponent (or same day if the name differs) */
+function etfGuess(p,e){const L=mList().filter(m=>m.pid===p.id&&!m.etfk);let best=null,bs=0;L.forEach(m=>{const dd=etfDays(m.date,e[0]);if(dd>3)return;const sm=etfSim(m.opp,e[2]);const sc=sm*10-dd+(dd===0?1:0);if((sm||dd===0)&&sc>bs){bs=sc;best=m}});return best}
+const etfBest=d=>{let b=null;(d&&d.rank||[]).forEach(r=>{const n=parseInt(r[1],10);if(!isNaN(n)&&(!b||n<b.n))b={n,c:r[0],pts:r[4]||r[2]||""}});return b};
+const etfWL=ms=>{let w=0,l=0;ms.forEach(m=>{if(m[3]==="W")w++;else if(m[3]==="L")l++});return [w,l]};
+const etfCat=ev=>((/\b(U\s?\d{1,2})\b/i.exec(ev||"")||[])[1]||"").replace(/\s/g,"").toUpperCase();
+const etfRound=ev=>{const x=String(ev||"").split(" · ");return x.length>1?x[x.length-1]:""};
 
-const APPV="1.2.2",APPB="14 Dec 2026";
+function etfSec(p){if(!p.etf)return"";const d=etfD(p),lk=`<a href="${d&&d.url?esc(d.url):"https://etf.tournamentsoftware.com/find/player?q="+esc(p.etf)}" target="_blank" rel="noopener">Open on the ETF site</a>`;
+  if(!d)return `<h2>ETF</h2><div class="card"><small>ETF ID ${esc(p.etf)} · no results yet. They update every night at 12:30 am. ${lk}</small></div>`;
+  const b=etfBest(d),ms=d.matches||[],wl=etfWL(ms),nl=ms.filter(e=>etfLinkedM(p,e)).length;
+  const top=`<div class="stats"><div><b>${b?"#"+b.n:"–"}</b>${b?esc(b.c):"not ranked"}</div><div><b>${b&&b.pts!==""?esc(b.pts):"–"}</b>points</div><div><b>${wl[0]}-${wl[1]}</b>ETF won-lost</div></div>`;
+  const rk=(d.rank||[]).length?`<h3 style="font-size:14px;margin:12px 0 4px">Rankings</h3><table style="border-collapse:collapse;width:100%;font-size:13px"><tr style="text-align:left"><th>Category</th><th>Rank</th><th>Singles</th><th>Doubles</th><th>Combined</th></tr>${d.rank.map(r=>`<tr><td style="padding:3px 0"><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td><td>${esc(r[4])}</td></tr>`).join("")}</table>`:"";
+  const rs=(d.res||[]).length?`<h3 style="font-size:14px;margin:12px 0 4px">Recent tournaments</h3>${d.res.slice(0,10).map(r=>`<div style="display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:3px 0;border-top:1px solid var(--bd)"><span dir="auto">${esc(r[1])} <small>${esc(r[0])} · wk ${esc(r[2])}</small></span><span style="white-space:nowrap"><b>${esc(r[3])}</b> · ${esc(r[4])} pts</span></div>`).join("")}`:"";
+  const free=mList().filter(m=>m.pid===p.id&&!m.etfk).sort((x,y)=>(y.date||"").localeCompare(x.date||""));
+  const mrow=(e,i)=>{const L=etfLinkedM(p,e),G=L?null:etfGuess(p,e);
+    const act=L?`<div class="etfl on"><span>✓ Linked to your match${L.opp&&etfSim(L.opp,e[2])<1?" vs "+esc(L.opp):""}</span><span style="display:flex;gap:6px"><button class="mini" data-a="openM" data-id="${L.id}">Stats ›</button><button class="mini" data-a="etfUnlink" data-id="${L.id}">Unlink</button></span></div>`
+      :G?`<div class="etfl"><span>Looks like your match on ${esc(G.date)} vs ${esc(G.opp||"opponent")}</span><button class="mini pri" data-a="etfLink" data-id="${G.id}" data-k="${esc(etfK(e))}">Link</button></div>`
+      :`<div class="etfl"><span style="display:flex;gap:6px;flex-wrap:wrap">${free.length?`<select data-f="etfpick" data-k="${esc(etfK(e))}" aria-label="Link to one of your matches" style="width:auto;max-width:210px;margin:0;padding:4px 8px;font-size:13px"><option value="">Link to a match…</option>${free.map(m=>`<option value="${m.id}">${esc(m.date||"")} · vs ${esc(m.opp||"opponent")}</option>`).join("")}</select>`:""}<button class="mini" data-a="etfNew" data-id="${p.id}" data-i="${i}">+ Add stats</button></span></div>`;
+    return `<div style="font-size:13px;padding:6px 0;border-top:1px solid var(--bd)"><b style="color:${e[3]==="W"?"var(--ac)":"var(--bad)"}">${esc(e[3])}</b> <span dir="auto">${esc(e[2])}</span> <b>${esc(e[4])}</b><br><small dir="auto">${esc(e[0])} · ${esc(e[1])} · ${esc(e[5]||"")}</small>${act}</div>`};
+  const mm=ms.length?`<h3 style="font-size:14px;margin:12px 0 4px">ETF matches <span style="font-weight:400;color:var(--mu)">· ${nl} of ${ms.length} linked to your live matches</span></h3>${ms.map(mrow).join("")}`:"";
+  return `<h2>ETF</h2><div class="card"><small>ETF ID ${esc(p.etf)} · ranking week ${esc(d.as||"")}${d.upd?" · updated "+esc(d.upd):""} · ${lk}</small><div style="height:8px"></div>${d.note?`<p style="margin:0 0 6px;font-size:13px">${esc(d.note)}</p>`:""}${top}${rk}${rs}${mm}</div>`}
+
+/* ETF line on a match page: shows the linked ETF result, or lets you pick one */
+function etfMatchBox(m){const p=P(m.pid);if(!p||!p.etf)return"";const e=etfOfM(m);
+  if(e)return `<div class="card etfbox"><small>ETF result · ${esc(e[1])}${e[5]?" · "+esc(e[5]):""}</small><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b><span style="color:${e[3]==="W"?"var(--ac)":"var(--bad)"}">${e[3]==="W"?"Won":e[3]==="L"?"Lost":esc(e[3])}</span> vs <span dir="auto">${esc(e[2])}</span> ${esc(e[4])}</b><button class="mini" data-a="etfUnlink" data-id="${m.id}">Unlink</button></div></div>`;
+  const free=etfMs(p).filter(x=>!etfLinkedM(p,x)).sort((a,b)=>etfDays(a[0],m.date)-etfDays(b[0],m.date)||etfSim(b[2],m.opp)-etfSim(a[2],m.opp));
+  if(!free.length)return `<div class="card etfbox"><small>Not linked to an ETF match yet. When the ETF site has this match it appears here after the nightly update (12:30 am), and you can link it.</small></div>`;
+  const g=free.find(x=>etfDays(x[0],m.date)<=3&&(etfSim(x[2],m.opp)||etfDays(x[0],m.date)===0));
+  return `<div class="card etfbox"><small>Not linked to an ETF match yet.</small>${g?`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px"><span style="font-size:13px">Suggested: <b>${esc(g[3])}</b> vs <span dir="auto">${esc(g[2])}</span> ${esc(g[4])} · ${esc(g[0])}</span><button class="mini pri" data-a="etfLink" data-id="${m.id}" data-k="${esc(etfK(g))}">Link</button></div>`:""}<select data-f="etfpickm" data-id="${m.id}" aria-label="Link to an ETF match" style="margin:6px 0 0;font-size:13px"><option value="">${g?"Or pick another ETF match…":"Link to an ETF match…"}</option>${free.slice(0,30).map(x=>`<option value="${esc(etfK(x))}">${esc(x[0])} · ${esc(x[3])} vs ${esc(x[2])} ${esc(x[4])}</option>`).join("")}</select></div>`}
+
+/* Players tab: ETF rankings for the selected team */
+function etfRankList(){const{g,srch}=pctx(),q=norm(Q).split(/\s+/).filter(Boolean);
+  const all=S.players.filter(p=>srch?q.every(t=>norm(p.name).includes(t)):grpOf(p)===g);
+  const noId=all.filter(p=>!p.etf),withId=all.filter(p=>p.etf);
+  const rows=withId.map(p=>{const d=etfD(p),b=etfBest(d),ms=d&&d.matches||[],wl=etfWL(ms),nl=ms.filter(e=>etfLinkedM(p,e)).length,last=d&&(d.res||[])[0];return{p,d,b,wl,nl,n:ms.length,last}})
+    .sort((x,y)=>(x.b?x.b.n:1e9)-(y.b?y.b.n:1e9)||x.p.name.localeCompare(y.p.name,"ar"));
+  const ranked=rows.filter(r=>r.b).length,wk=(rows.find(r=>r.d&&r.d.as)||{}).d;
+  const head=`<div class="card"><div class="stats"><div><b>${ranked}</b>ranked</div><div><b>${withId.length-ranked}</b>with ETF ID, not ranked</div><div><b>${noId.length}</b>no ETF ID</div></div><small style="margin-top:6px">${wk?"Ranking week "+esc(wk.as||"")+(wk.upd?" · updated "+esc(wk.upd):""):"No ETF results yet. They update every night at 12:30 am."}</small></div>`;
+  const row=r=>`<div class="row" data-a="openP" data-id="${r.p.id}"><div style="min-width:0"><b dir="auto">${esc(r.p.name)}</b><small>${r.d?[r.b?esc(r.b.c)+(r.b.pts!==""?" · "+esc(r.b.pts)+" pts":""):"Not ranked this week",r.n?"ETF "+r.wl[0]+"-"+r.wl[1]+" · "+r.nl+"/"+r.n+" linked":"",r.last?"Last: "+esc(r.last[1])+" · "+esc(r.last[3]):""].filter(Boolean).join(" · "):"ETF "+esc(r.p.etf)+" · waiting for the nightly update"}</small></div><div style="display:flex;align-items:center;gap:8px"><span class="etfrk${r.b?"":" no"}">${r.b?"#"+r.b.n:"–"}</span><i>›</i></div></div>`;
+  return head+`<h2>${srch?"Search results":esc(teamLbl(g))} · ETF rankings <span>${rows.length}</span></h2>`+(rows.length?rows.map(row).join(""):`<p class="empty">No players with an ETF ID here.</p>`)+(noId.length?`<h2>No ETF ID <span>${noId.length}</span></h2>`+noId.map(p=>`<div class="row" data-a="openP" data-id="${p.id}"><div><b dir="auto">${esc(p.name)}</b><small>Add the ETF ID in Edit player to see rankings and results.</small></div><i>›</i></div>`).join(""):"");
+}
+
+const APPV="1.3.0",APPB="18 Dec 2026";
 function meO(){const o=Object.assign({name:"C. Moataz Ghazal",title:"Tennis Coach",club:"Sporting Club"},S.me||{});if(/^eng\.?\s+moataz ghazal$/i.test(String(o.name||"").trim()))o.name="C. Moataz Ghazal";return o}
 const nmCore=n=>String(n||"").replace(/^(?:(?:eng|dr|mr|coach)\.?|c\.)\s+/i,"").trim();
 function heroHtml(){const m=meO(),w=nmCore(m.name).split(/\s+/).filter(Boolean),ini=((w[0]||"C")[0]+(w.length>1?w[w.length-1][0]:"")).toUpperCase(),h=new Date().getHours(),g=h<12?"Good morning":h<18?"Good afternoon":"Good evening",td=today(),cur=td.slice(0,7);
@@ -522,7 +568,7 @@ function matchesTab(){
    (ls.length?ls.map(mRow).join(""):`<p class="empty">No matches yet. Tap New match to set the format and start tracking, or to enter the stats after the match.</p>`);
 }
 function mRow(m){const i=mInfo(m),c=i.res==="W"?"var(--ac)":i.res==="L"?"var(--bad)":"var(--mu)",lb=i.res==="W"?"Won":i.res==="L"?"Lost":(m.man?"":(m.pts||[]).length?"In progress":"Not started");
-  return `<div class="row" data-a="openM" data-id="${m.id}"><div style="min-width:0"><b dir="auto">${esc(mMe(m))} <span style="color:var(--mu);font-weight:400">vs</span> ${esc(m.opp||"Opponent")}</b><small>${[m.date,m.event,m.round].filter(Boolean).map(esc).join(" · ")}${m.src==="player"?' <span class="tag" style="font-size:11px">added by player</span>':""}</small><small style="color:var(--tx);font-weight:600">${esc(i.score||"")}</small></div><div style="display:flex;align-items:center;gap:8px"><span style="background:color-mix(in srgb,${c} 15%,transparent);color:${c};border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;white-space:nowrap">${lb}</span><i>›</i></div></div>`}
+  return `<div class="row" data-a="openM" data-id="${m.id}"><div style="min-width:0"><b dir="auto">${esc(mMe(m))} <span style="color:var(--mu);font-weight:400">vs</span> ${esc(m.opp||"Opponent")}</b><small>${[m.date,m.event,m.round].filter(Boolean).map(esc).join(" · ")}${m.src==="player"?' <span class="tag" style="font-size:11px">added by player</span>':""}${m.etfk?' <span class="tag" style="font-size:11px">ETF linked</span>':""}</small><small style="color:var(--tx);font-weight:600">${esc(i.score||"")}</small></div><div style="display:flex;align-items:center;gap:8px"><span style="background:color-mix(in srgb,${c} 15%,transparent);color:${c};border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;white-space:nowrap">${lb}</span><i>›</i></div></div>`}
 function mAgg(ls){const T=mBlank(),O=mBlank();let n=0;ls.forEach(m=>{const i=mInfo(m);if(!i.raw)return;n++;for(const k in T)if(typeof T[k]==="number"){T[k]+=+i.raw[0][k]||0;O[k]+=+i.raw[1][k]||0}});return {T,O,n}}
 function mSummary(ls){const w=ls.filter(m=>mInfo(m).res==="W").length,l=ls.filter(m=>mInfo(m).res==="L").length,a=mAgg(ls),T=a.T,O=a.O,pc=(x,y)=>y?Math.round(x/y*100)+"%":"-",av=x=>a.n?(x/a.n).toFixed(1):"-";
   return `<div class="card"><div class="stats"><div><b>${w}-${l}</b>won-lost</div><div><b>${pc(w,w+l)}</b>win rate</div><div><b>${pc(T.pts,T.pts+O.pts)}</b>points won</div></div>${a.n?`<div class="stats" style="margin-top:8px"><div><b>${pc(T.s1,T.sp)}</b>1st serve in</div><div><b>${av(T.win)}</b>winners / match</div><div><b>${av(T.ue)}</b>unforced / match</div></div><small style="margin-top:6px">Averages from ${a.n} match${a.n>1?"es":""} with stats.</small>`:""}</div>`}
@@ -561,7 +607,7 @@ function matchView(){
   const m=mGet(view.id);if(!m){view=null;return""}
   const i=mInfo(m),sub=MV&&MV.id===m.id?MV.sub:(m.man||i.done?"stats":"track");
   const tabs=m.man?[["stats","Stats"],["edit","Edit stats"],["info","Details"]]:[["track",i.done?"Score":"Track"],["stats","Stats"],["pts","Points"],["info","Details"]];
-  const head=`<button class="back" data-a="mBack">‹ Back</button><h1 dir="auto" style="margin-bottom:4px">${esc(mFirst(mMe(m)))} vs ${esc(m.opp||"Opponent")}</h1><small style="margin-bottom:10px">${[m.date,m.kind,m.event,m.round,m.cat].filter(Boolean).map(esc).join(" · ")}<br>${esc(mFmtTxt(m.fmt))}</small>
+  const head=`<button class="back" data-a="mBack">‹ Back</button><h1 dir="auto" style="margin-bottom:4px">${esc(mFirst(mMe(m)))} vs ${esc(m.opp||"Opponent")}</h1><small style="margin-bottom:10px">${[m.date,m.kind,m.event,m.round,m.cat].filter(Boolean).map(esc).join(" · ")}<br>${esc(mFmtTxt(m.fmt))}</small>${etfMatchBox(m)}
   <div class="seg">${tabs.map(t=>`<button data-a="mSub" data-v="${t[0]}" class="${sub===t[0]?"on":""}">${t[1]}</button>`).join("")}</div>`;
   let body="";
   if(sub==="track")body=mBoard(m,i.x)+mInput(m,i.x);
@@ -634,12 +680,16 @@ Object.assign(act,{
   mNew(d){MSF=mBlankForm(d.id||"");if(view&&view.type==="player")ret=view.id;view={type:"mset"};window.scrollTo(0,0);render()},
   mEdit(){const m=mGet(view.id);if(!m)return;MSF=JSON.parse(JSON.stringify({id:m.id,pid:m.pid,opp:m.opp||"",oclub:m.oclub||"",orank:m.orank||"",date:m.date||"",kind:m.kind||"Tournament",event:m.event||"",round:m.round||"",cat:m.cat||"",surf:m.surf||"Clay",ball:m.ball||"Yellow",fmt:m.fmt,lvl:m.lvl||"serve",fs:m.fs||0,notes:m.notes||"",man:!!m.man}));view={type:"mset",back:m.id};window.scrollTo(0,0);render()},
   mBack(){arm=null;if(view&&view.type==="mset"&&view.back&&mGet(view.back)){view={type:"match",id:view.back};render();return}act.back()},
+  pvw(d){S.pvw=d.v==="etf"?"etf":"list";save();render()},
+  etfLink(d){const m=mGet(d.id);if(!m||!d.k)return;mList().forEach(x=>{if(x.pid===m.pid&&x.etfk===d.k)delete x.etfk});m.etfk=d.k;m.ts=Date.now();save();render();setStat("Linked to the ETF match")},
+  etfUnlink(d){const m=mGet(d.id);if(!m)return;delete m.etfk;m.ts=Date.now();save();render();setStat("Unlinked")},
+  etfNew(d){const p=P(d.id),e=etfMs(p)[+d.i];if(!p||!e)return;const f=mBlankForm(p.id);Object.assign(f,{date:e[0]||ltoday(),opp:e[2]||"",event:e[1]||"",kind:"Tournament",round:etfRound(e[5]),cat:etfCat(e[5]),etfk:etfK(e),mode:"man"});MSF=f;if(view&&view.type==="player")ret=view.id;view={type:"mset"};window.scrollTo(0,0);render()},
   mAllP(d){MF=d.id;tab="match";view=null;ret=null;window.scrollTo(0,0);render()},
   mPre(d){const p=M_PRE.find(x=>x[0]===d.k);if(p){MSF.fmt=Object.assign({},p[2]);if(MSF.fmt.ball)MSF.ball=MSF.fmt.ball}render()},
   mSet(d){MSF[d.k]=d.v;render()},
   mSave(){const f=MSF;if(!f.pid){alert("Pick your player first.");return}
     if(f.id){const m=mGet(f.id);if(!m)return;["pid","opp","oclub","orank","date","kind","event","round","cat","surf","ball","fmt","lvl","fs","notes"].forEach(k=>m[k]=k==="fmt"?Object.assign({},f.fmt):f[k]);m.ts=Date.now();save();view={type:"match",id:m.id};render();setStat("Match details saved");return}
-    const m={id:uid(),pid:f.pid,opp:f.opp.trim(),oclub:f.oclub.trim(),orank:f.orank.trim(),date:f.date||ltoday(),kind:f.kind,event:f.event.trim(),round:f.round.trim(),cat:f.cat.trim(),surf:f.surf,ball:f.ball,fmt:Object.assign({},f.fmt),lvl:f.lvl,fs:+f.fs||0,pts:[],end:null,notes:f.notes,ts:Date.now()};
+    const m={id:uid(),pid:f.pid,opp:f.opp.trim(),oclub:f.oclub.trim(),orank:f.orank.trim(),date:f.date||ltoday(),kind:f.kind,event:f.event.trim(),round:f.round.trim(),cat:f.cat.trim(),surf:f.surf,ball:f.ball,fmt:Object.assign({},f.fmt),lvl:f.lvl,fs:+f.fs||0,pts:[],end:null,notes:f.notes,ts:Date.now()};if(f.etfk){mList().forEach(x=>{if(x.pid===f.pid&&x.etfk===f.etfk)delete x.etfk});m.etfk=f.etfk}
     if(f.mode==="man")m.man={sc:"",res:"",s:[{},{}]};
     mList().push(m);save();LV={f:1,st:"serve",sh:"",n:-1};MV={id:m.id,sub:m.man?"edit":"track"};view={type:"match",id:m.id};window.scrollTo(0,0);render()},
   mSub(d){MV={id:view.id,sub:d.v};render()},
@@ -870,6 +920,8 @@ document.addEventListener("click",e=>{
 document.addEventListener("change",e=>{
   const f=e.target.dataset.f;if(!f)return;
   if(f==="grpsel"){S.grp=e.target.value;view=null;save();render();return}
+  if(f==="etfpick"){const v=e.target.value;if(v)act.etfLink({id:v,k:e.target.dataset.k});return}
+  if(f==="etfpickm"){const v=e.target.value;if(v)act.etfLink({id:e.target.dataset.id,k:v});return}
   if(f==="evp"){evP=e.target.value;render();return}
   if(f==="fltS"){fltS=e.target.value;render();return}
   if(f==="dashc"){DC=e.target.value;render();return}
@@ -883,7 +935,7 @@ document.addEventListener("change",e=>{
   else{s.perf[e.target.dataset.id]=s.perf[e.target.dataset.id]||{};s.perf[e.target.dataset.id][f==="rate"?"r":"n"]=e.target.value}
   save();
 });
-document.addEventListener("input",e=>{if(e.target.id==="eq"){EQ=e.target.value;const pl=evList();if(pl.length&&!pl.some(p=>p.id===evP))evP=pl[0].id;const pos=e.target.selectionStart;render();const i=$("#eq");if(i){i.focus();try{i.setSelectionRange(pos,pos)}catch(_){}}return}if(e.target.id==="qa"){QA=e.target.value;const w=norm(QA).split(/\s+/).filter(Boolean);let n=0;document.querySelectorAll("[data-n]").forEach(c=>{const ok=w.every(t=>c.dataset.n.includes(t));c.style.display=ok?"":"none";if(ok)n++});const m=$("#qae");if(m)m.style.display=n?"none":""}if(e.target.id==="q"){Q=e.target.value;const el=$("#plist");if(el)el.innerHTML=playersList()}});
+document.addEventListener("input",e=>{if(e.target.id==="eq"){EQ=e.target.value;const pl=evList();if(pl.length&&!pl.some(p=>p.id===evP))evP=pl[0].id;const pos=e.target.selectionStart;render();const i=$("#eq");if(i){i.focus();try{i.setSelectionRange(pos,pos)}catch(_){}}return}if(e.target.id==="qa"){QA=e.target.value;const w=norm(QA).split(/\s+/).filter(Boolean);let n=0;document.querySelectorAll("[data-n]").forEach(c=>{const ok=w.every(t=>c.dataset.n.includes(t));c.style.display=ok?"":"none";if(ok)n++});const m=$("#qae");if(m)m.style.display=n?"none":""}if(e.target.id==="q"){Q=e.target.value;const el=$("#plist");if(el)el.innerHTML=S.pvw==="etf"?etfRankList():playersList()}});
 booting=false;
 render();
 {const bar=document.createElement("div");bar.style.cssText="text-align:center;font:12px system-ui;opacity:.8;margin:12px 0 90px";
