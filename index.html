@@ -434,7 +434,7 @@ function etfRankList(){const{g,srch}=pctx(),q=norm(Q).split(/\s+/).filter(Boolea
   return head+`<h2>${srch?"Search results":esc(teamLbl(g))} · ETF rankings <span>${rows.length}</span></h2>`+(rows.length?rows.map(row).join(""):`<p class="empty">No players with an ETF ID here.</p>`)+(noId.length?`<h2>No ETF ID <span>${noId.length}</span></h2>`+noId.map(p=>`<div class="row" data-a="openP" data-id="${p.id}"><div><b dir="auto">${esc(p.name)}</b><small>Add the ETF ID in Edit player to see rankings and results.</small></div><i>›</i></div>`).join(""):"");
 }
 
-const APPV="1.5.8",APPB="30 Dec 2026";
+const APPV="1.5.9",APPB="30 Dec 2026";
 function meO(){const o=Object.assign({name:"C. Moataz Ghazal",title:"Tennis Coach",club:"Sporting Club"},S.me||{});if(/^eng\.?\s+moataz ghazal$/i.test(String(o.name||"").trim()))o.name="C. Moataz Ghazal";return o}
 const nmCore=n=>String(n||"").replace(/^(?:(?:eng|dr|mr|coach)\.?|c\.)\s+/i,"").trim();
 function heroHtml(){const m=meO(),w=nmCore(m.name).split(/\s+/).filter(Boolean),ini=((w[0]||"C")[0]+(w.length>1?w[w.length-1][0]:"")).toUpperCase(),h=new Date().getHours(),g=h<12?"Good morning":h<18?"Good afternoon":"Good evening",td=today(),cur=td.slice(0,7);
@@ -1059,7 +1059,7 @@ const prLbl=s=>{const a=s.att||{},k=Object.keys(a),n=s.team?Math.max(k.length,S.
 let RPM="";
 const RPS={month:["Monthly att.","month attendance"],quarter:["Quarter att.","quarter attendance"],tech:["Technical","technical rating"],alpha:["Alphabetical","name"]},rpSo=()=>RPS[S.rps]?S.rps:"month";
 const rpMons=t=>[...new Set(S.sessions.filter(s=>s.team===t&&s.date<=ltoday()&&Object.keys(s.att||{}).length).map(s=>String(s.date).slice(0,7)))].sort().reverse();
-const rpLbl=t=>sName({team:t});
+const rpLbl=t=>{const m=/^(Red|Orange|Green)( \d)?\b.*?(\d{4})/i.exec(teamLbl(t));return m?m[1]+(m[2]||"")+" Team ("+m[3]+")":sName({team:t})};
 function rpBtns(t){const M=t?rpMons(t):[],mo=M.includes(RPM)?RPM:M[0];return `${!t?"":M.length?`<div class="rp-b"><button data-a="tmRep" data-t="${esc(t)}" aria-label="Status report PDF for ${esc(teamLbl(t))}">⬇ Report PDF</button><label class="pn-l">Month<select data-f="rpm">${M.map(m=>`<option value="${m}" ${m===mo?"selected":""}>${monLbl(m)}</option>`).join("")}</select></label><label class="pn-l">Players<select data-f="rpp"><option value="all">All registered</option><option value="act" ${S.rpp==="act"?"selected":""}>Last quarter</option></select></label><label class="pn-l">Sort by<select data-f="rps">${Object.keys(RPS).map(k=>`<option value="${k}" ${k===rpSo()?"selected":""}>${RPS[k][0]}</option>`).join("")}</select></label></div>`:`<small style="margin:0 0 10px">No attendance marked for this team yet, so there is no report to print.</small>`}<button data-a="imPick" style="width:100%;margin:0 0 10px">Import attendance</button>`}
 document.addEventListener("change",e=>{const f=e.target.dataset.f;if(f==="rpm")RPM=e.target.value;else if(f==="rpp"||f==="rps"){S[f]=e.target.value;save()}});
 function tmRepHtml(t){
