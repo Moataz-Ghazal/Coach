@@ -200,10 +200,10 @@ const kv=async(mode,fn)=>{const d=await idb();return new Promise((res,rej)=>{con
 let idbT=null;
 function idbSave(){clearTimeout(idbT);idbT=setTimeout(async()=>{try{const j=JSON.stringify(S),day=new Date().toISOString().slice(0,10);await kv("readwrite",s=>{s.put(j,"state");s.put(j,"snap-"+day)});const keys=await kv("readonly",s=>s.getAllKeys());const snaps=keys.filter(k=>String(k).startsWith("snap-")).sort();for(const k of snaps.slice(0,Math.max(0,snaps.length-30)))await kv("readwrite",s=>s.delete(k));refreshSnaps()}catch(e){setStat("Saved in app only (extra backup unavailable)")}},400)}
 async function refreshSnaps(){const el=document.getElementById("snp");if(!el)return;try{const keys=(await kv("readonly",s=>s.getAllKeys())).filter(k=>String(k).startsWith("snap-")).sort().reverse();el.innerHTML='<option value="">Auto-backups ('+keys.length+')</option>'+keys.map(k=>'<option value="'+k+'">'+String(k).slice(5)+'</option>').join("")}catch(e){}}
-const save=()=>{if(!booting)S.ts=Date.now();try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}pushDb()};
+const save=()=>{try{histSync()}catch(e){}if(!booting)S.ts=Date.now();try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}pushDb()};
 const uid=()=>Math.random().toString(36).slice(2,9);
 function seedTitles(){if(S.fixTitle1)return;let c=0;S.sessions.forEach(s=>{if(s.team&&/^training$/i.test((s.title||"").trim())){const y=(s.team.match(/\d{4}/)||[])[0];if(y){s.title=y;c++}}});S.fixTitle1=1;if(c)S.ts=Date.now()}
-function seedNov(){seedNov0();seedTitles()}
+function seedNov(){seedNov0();seedTitles();try{histSync()}catch(e){}}
 function seedNov0(){}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -221,8 +221,8 @@ let tab="dash",view=null,arm=null,evP=null,attF="",ret=null;
 
 const qStart=()=>{const d=new Date();d.setMonth(d.getMonth()-3);return isoD(d)};
 function heldList(pid,ym,ex){
-  const pl=S.players.find(x=>x.id===pid),tm=pl?(pl.team||""):"";
-  let h=S.sessions.filter(s=>(!ex||s.id!==ex)&&(s.team||"")===tm&&s.att&&Object.keys(s.att).length&&(!ym||(ym==="Q"?s.date>=qStart()&&s.date<=ltoday():String(s.date).startsWith(ym)))&&(tm!==""||s.att[pid]));
+  const pl=everP(pid);if(!pl)return[];
+  let h=S.sessions.filter(s=>(!ex||s.id!==ex)&&inT(pl,s.team||"",s.date)&&s.att&&Object.keys(s.att).length&&(!ym||(ym==="Q"?s.date>=qStart()&&s.date<=ltoday():String(s.date).startsWith(ym)))&&((s.team||"")!==""||s.att[pid]));
   if(!ym||ym==="Q"){const f=S.sessions.filter(s=>s.att&&s.att[pid]).map(s=>s.date).sort()[0];h=f?h.filter(s=>s.date>=f):[]}
   return h.sort((a,b)=>b.date.localeCompare(a.date)).map(s=>({s,v:s.att[pid]||"A",mk:!!s.att[pid]}));
 }
@@ -259,7 +259,7 @@ const sortCmp=(c,ex)=>(a,b)=>{if(c.so!=="alpha"){const x=metricOf(a,c,ex),y=metr
 const FLT=[["all","All statuses"],["P","Present"],["L","Late"],["E","Excused"],["A","Absent"],["S","★ Starred"]];
 const ATS=[["P","Present"],["A","Absent"],["L","Late"],["E","Excused"]];
 const effA=(s,id)=>(s.att||{})[id]||(s.team&&Object.keys(s.att||{}).length?"A":"");
-const sesRows=s=>{const sc=sortCtx(s.team||"",SS||"tech"),pl=S.players.filter(p=>(p.team||"")===(s.team||"")).sort(sortCmp(sc,s.id));return{sc,pl,pf:pl.filter(p=>inPl(p,S.splr)&&(fltS==="all"||(fltS==="S"?!!(s.star||{})[p.id]:effA(s,p.id)===fltS)))}};
+const sesRows=s=>{const sc=sortCtx(s.team||"",SS||"tech"),pl=sesMem(s).sort(sortCmp(sc,s.id));return{sc,pl,pf:pl.filter(p=>inPl(p,S.splr)&&(fltS==="all"||(fltS==="S"?!!(s.star||{})[p.id]:effA(s,p.id)===fltS)))}};
 const plBar=pl=>{const k=S.splr||"all",h=pl.length-pl.filter(p=>inPl(p,k)).length;return `<select data-f="splr" aria-label="Players list">${PLF.map(o=>`<option value="${o[0]}" ${o[0]===k?"selected":""}>Players: ${o[1]} (${pl.filter(p=>inPl(p,o[0])).length})</option>`).join("")}</select>${k!=="all"&&h?`<small style="margin:-4px 2px 8px">${h} registered player${h===1?" is":"s are"} hidden. Choose All registered to mark ${h===1?"them":"everyone"}.</small>`:""}`};
 const sortBar=c=>`<div class="two"><select data-f="sortby" aria-label="Sort players">${SORTS.map(o=>`<option value="${o[0]}" ${o[0]===c.so?"selected":""}>Sort: ${o[1]}</option>`).join("")}</select><select data-f="fltS" aria-label="Filter by status">${FLT.map(o=>`<option value="${o[0]}" ${o[0]===fltS?"selected":""}>${o[0]==="all"?o[1]:"Show: "+o[1]}</option>`).join("")}</select></div>${c.so==="month"&&c.months.length?`<div class="two"><select data-f="sortm" aria-label="Month">${c.months.map(m=>`<option value="${m}" ${m===c.mo?"selected":""}>${monLbl(m)}</option>`).join("")}</select><span></span></div>`:""}`;
 const delBtn=(t,id)=>`<button class="del" data-a="del" data-t="${t}" data-id="${id}">${arm===id?"Tap again to confirm delete":"Delete"}</button>`;
@@ -299,7 +299,7 @@ function mergePlayers(a,k){const A=S.players.find(p=>p.id===a),B=S.players.find(
   S.sessions.forEach(s=>{if(s.att&&s.att[a]!==undefined){if(s.att[k]===undefined||(s.att[k]==="A"&&s.att[a]!=="A"))s.att[k]=s.att[a];delete s.att[a]}if(s.perf&&s.perf[a]){if(!s.perf[k])s.perf[k]=s.perf[a];delete s.perf[a]}if(s.star&&s.star[a]){s.star[k]=1;delete s.star[a]}});
   S.evals.forEach(e=>{if(e.pid===a)e.pid=k});
   ["dob","etf","start","level","contact","gender"].forEach(f=>{if(!B[f]&&A[f])B[f]=A[f]});
-  S.players=S.players.filter(p=>p.id!==a);return true}
+  S.players=S.players.filter(p=>p.id!==a);if((A.team||"")!==(B.team||""))B.th=thGuess(B,1);return true}
 function playerView(){
   const p=P(view.id);if(!p){view=null;return""}
   const s=attStats(p.id);
@@ -334,6 +334,30 @@ const isoD=d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slic
 const addD=(s,n)=>{const d=new Date(s+"T12:00:00");d.setDate(d.getDate()+n);return isoD(d)};
 const wkStart=s=>{const d=new Date(s+"T12:00:00");d.setDate(d.getDate()-((d.getDay()+1)%7));return isoD(d)};
 const ltoday=()=>isoD(new Date());
+/* ---- team history: p.th=[{t:team,f:first day in it}] so past counts stay the same after a player or a team moves up.
+   S.gone keeps only id + team history of deleted players, never their name. ---- */
+const gonePl=()=>(S.gone||[]).map(g=>({id:g.id,name:"Former player",team:"",th:g.th,x:g.x}));
+const everP=id=>P(id)||gonePl().find(p=>p.id===id);
+const thOf=p=>Array.isArray(p.th)&&p.th.length?p.th:[{t:p.team||"",f:""}];
+const teamAt=(p,d)=>{if(p.x&&d>p.x)return null;let t;for(const e of thOf(p))if(e.f<=d)t=e.t;return t};
+/* was the player in team t on day d (a mark before the first known day still counts for the first team) */
+const inT=(p,t,d)=>{const a=teamAt(p,d);return a===undefined?thOf(p)[0].t===t:a===t};
+const memOf=(t,a,b)=>S.players.concat(gonePl()).filter(p=>{const H=thOf(p);return H.some((e,i)=>e.t===t&&e.f<=b&&(!H[i+1]||H[i+1].f>a)&&(!p.x||p.x>=a))});
+const teamIdx=t=>{const m=new Map();S.players.concat(gonePl()).forEach(p=>{if(thOf(p).some(e=>e.t===t))m.set(p.id,p)});return m};
+const hereIn=(M,s)=>Object.keys(s.att||{}).filter(i=>(s.att[i]==="P"||s.att[i]==="L")&&M.has(i)&&inT(M.get(i),s.team||"",s.date));
+const sesMem=s=>{const t=s.team||"",late=s.date>=addD(ltoday(),-14);return S.players.filter(p=>teamAt(p,s.date)===t||(late&&(p.team||"")===t)||((s.att||{})[p.id]&&inT(p,t,s.date)))};
+/* players moved before this version: all marks in one other team, all before the first mark in the current team */
+function thGuess(p,min){const t=p.team||"",o={};S.sessions.forEach(s=>{if(s.att&&(s.att[p.id]==="P"||s.att[p.id]==="L")){const k=s.team||"";(o[k]=o[k]||[]).push(s.date)}});
+  const ot=Object.keys(o).filter(k=>k!==t);if(ot.length!==1||o[ot[0]].length<min)return[{t,f:""}];
+  const last=o[ot[0]].sort().pop(),first=(o[t]||[]).sort()[0];return first&&first<=last?[{t,f:""}]:[{t:ot[0],f:""},{t,f:addD(last,1)}]}
+function histSync(){if(!S||!Array.isArray(S.players))return;const td=ltoday(),base=!S.thv,mk=(p,t,f)=>S.sessions.filter(s=>(t==null||(s.team||"")===t)&&s.att&&s.att[p.id]&&s.date>=f).map(s=>s.date).sort();
+  S.players.forEach(p=>{const t=p.team||"";
+    if(!Array.isArray(p.th)||!p.th.length){if(base)p.th=thGuess(p,5);else{const m=mk(p,null,"")[0]||td,g=p.reg||td;p.th=[{t,f:g<m?g:m}]}return}
+    const l=p.th[p.th.length-1];if(l.t===t)return;const m=mk(p,l.t,l.f),z=m[m.length-1]||"";
+    if(!m.length&&l.f&&l.f>=addD(td,-7)){l.t=t;const q=p.th[p.th.length-2];if(q&&q.t===t)p.th.pop();return}/* a slip corrected within a week */
+    p.th.push({t,f:z>=td?addD(z,1):td})});
+  S.thv=1}
+try{histSync()}catch(e){}
 const eom=s=>{const d=new Date(s+"T12:00:00");return isoD(new Date(d.getFullYear(),d.getMonth()+1,0,12))};
 const wkN=(d,u)=>u&&u>=d?Math.floor((new Date(u+"T12:00:00")-new Date(d+"T12:00:00"))/6048e5+1e-9):0;
 const untilFld=(id,d)=>`<label class="pn-l">Repeat weekly until <small style="color:var(--mu)">(optional, e.g. end of month ${eom(d)})</small><input id="${id}" type="date" min="${d}"></label>`;
@@ -423,10 +447,10 @@ function evalTab(){
 const dashYm=()=>{const cur=today().slice(0,7),mons=[...new Set([cur,...S.sessions.map(s=>String(s.date).slice(0,7))])];return mons.includes(S.dashm)?S.dashm:cur};
 function teamCard(t,ym,top){
   const start=ym+"-01",end=ym+"-31",fm=s=>new Date(s+"T00:00:00Z").toLocaleDateString("en",{month:"short",day:"numeric",timeZone:"UTC"});
-  const reg=S.players.filter(p=>p.team===t),ids=new Set(reg.map(p=>p.id));
+  const reg=memOf(t,start,end),ids=teamIdx(t);
   const ss=S.sessions.filter(s=>s.team===t&&s.date>=start&&s.date<=end&&s.att&&Object.keys(s.att).length);
   const who=new Set();let best=null,bn=0;
-  ss.forEach(s=>{const h=Object.keys(s.att).filter(id=>ids.has(id)&&(s.att[id]==="P"||s.att[id]==="L"));h.forEach(id=>who.add(id));if(h.length>bn){bn=h.length;best=s}});
+  ss.forEach(s=>{const h=hereIn(ids,s);h.forEach(id=>who.add(id));if(h.length>bn){bn=h.length;best=s}});
   const pct=reg.length?Math.round(who.size/reg.length*100):0;
   return `<div class="card"><h3 style="margin-top:0">${tBall(t)}${top?"Team dashboard · "+esc(monLbl(ym)):esc(t)}</h3><div class="stats"><div><b>${reg.length}</b>registered</div><div><b>${who.size}</b>attended</div><div><b>${bn}</b>max per session</div></div><div class="bar" style="margin-top:10px"><div><i style="width:${pct}%;background:${attCol(pct)}"></i></div><span>${pct}%</span></div><small>${ss.length} sessions${best?" · busiest: "+fm(best.date):""}${top?" · month set on the Dashboard tab":""}</small></div>`;
 }
@@ -436,15 +460,16 @@ const insSeg=()=>`<div class="pseg" role="group" aria-label="Dashboard view">${[
 const insBack=n=>{const d=new Date(),k=d.getDate();d.setDate(1);d.setMonth(d.getMonth()-n);d.setDate(Math.min(k,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));return isoD(d)};
 function insTeam(t){
   const td=ltoday(),q0=qStart(),p0=insBack(6),y0=insBack(12),here=v=>v==="P"||v==="L";
-  const all=S.sessions.filter(s=>s.team===t&&s.date<=td&&s.att&&Object.keys(s.att).length).sort((a,b)=>a.date.localeCompare(b.date)),L=all.filter(s=>s.date>y0),ros=S.players.filter(p=>p.team===t),ids=new Set(ros.map(p=>p.id));
-  const n=s=>Object.keys(s.att).filter(i=>ids.has(i)&&here(s.att[i])).length,mean=l=>l.length?l.reduce((a,s)=>a+n(s),0)/l.length:null;
+  const all=S.sessions.filter(s=>s.team===t&&s.date<=td&&s.att&&Object.keys(s.att).length).sort((a,b)=>a.date.localeCompare(b.date)),L=all.filter(s=>s.date>y0),ros=S.players.filter(p=>p.team===t),ids=teamIdx(t);
+  const n=s=>hereIn(ids,s).length,mean=l=>l.length?l.reduce((a,s)=>a+n(s),0)/l.length:null;
   const Q=L.filter(s=>s.date>=q0),B=L.filter(s=>s.date<q0&&(INC!=="prev"||s.date>=p0));
   const first={};all.forEach(s=>Object.keys(s.att).forEach(i=>{if(!first[i])first[i]=s.date}));
   const rate=(i,l)=>{const h=first[i]?l.filter(s=>s.date>=first[i]):[];return h.length?Math.round(h.filter(s=>here(s.att[i])).length/h.length*100):null};
   const P0=ros.map(p=>{const ev=evSort(S.evals.filter(e=>e.pid===p.id)),r=e=>Math.round(avg(e)/mx(e)*100);return{p,q:rate(p.id,Q)||0,b:rate(p.id,B),r:ev.length?r(ev[0]):null,r0:ev.length>1?r(ev[ev.length-1]):null,sk:ev.find(e=>!e.keys)}});
-  const mon=[...new Set(L.map(s=>s.date.slice(0,7)))].map(m=>{const l=L.filter(s=>s.date.startsWith(m));return{m,k:l.length,v:mean(l),tot:l.reduce((a,s)=>a+n(s),0),u:new Set(l.flatMap(s=>Object.keys(s.att).filter(i=>ids.has(i)&&here(s.att[i])))).size}});
+  const mon=[...new Set(L.map(s=>s.date.slice(0,7)))].map(m=>{const l=L.filter(s=>s.date.startsWith(m));return{m,k:l.length,v:mean(l),tot:l.reduce((a,s)=>a+n(s),0),u:new Set(l.flatMap(s=>hereIn(ids,s))).size}});
   const wd=[1,2,3,4,5,6,0].map(d=>{const l=L.filter(s=>new Date(s.date+"T00:00:00Z").getUTCDay()===d);return{d,k:l.length,v:mean(l)}}).filter(x=>x.k>=5);
-  return{t,L,Q,B,P0,mon,wd,q:mean(Q),b:mean(B)};
+  const sum=l=>({k:l.length,v:mean(l),tot:l.reduce((a,s)=>a+n(s),0),u:new Set(l.flatMap(s=>hereIn(ids,s))).size}),grp=c=>{const o={};all.forEach(s=>{const k=s.date.slice(0,c);(o[k]=o[k]||[]).push(s)});for(const k in o)o[k]=sum(o[k]);return o};
+  return{t,L,Q,B,P0,mon,wd,q:mean(Q),b:mean(B),yrs:grp(4),mos:grp(7)};
 }
 function insLine(D){
   const M=D.mon,W=600,H=230,l=46,r=8,top=20,bot=48,bw=Math.min(34,(W-l-r)/Math.max(1,M.length)*.68),mxv=Math.max(5,...M.map(m=>m.u)),st=[2,5,10,20,50].find(x=>mxv/x<=4)||100,hi=Math.ceil(mxv/st)*st,x=i=>l+(i+.5)*(W-l-r)/M.length,y=v=>top+(H-top-bot)*(1-v/hi);
@@ -456,6 +481,10 @@ function insLine(D){
   g+=`<text x="${l-6}" y="${H-8}" text-anchor="end" font-size="12" fill="currentColor" opacity=".7">Total</text>`;
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Average players per session, players who attended and total attendances by month, ${esc(teamLbl(D.t))}" style="display:block">${g}</svg>`;
 }
+/* year against year: each year's totals, then the last 12 months against the same month a year before */
+function insYoY(D){const cy=ltoday().slice(0,4),Y=Object.keys(D.yrs).sort().reverse(),M=Object.keys(D.mos).sort().reverse().slice(0,12),pv=m=>(+m.slice(0,4)-1)+m.slice(4),f1=v=>v.toFixed(1),td=(x,s)=>`<td style="padding:4px 3px;text-align:right;${s||""}">${x}</td>`,th=(x,l)=>`<th style="padding:4px 3px;text-align:${l?"left":"right"};font-weight:600">${x}</th>`,tb='<table style="border-collapse:collapse;font-size:13px;width:100%">';
+  const any=M.some(m=>D.mos[pv(m)]),ch=m=>{const a=D.mos[m],b=D.mos[pv(m)];if(!b||!b.v)return td("–","color:var(--mu)");const p=Math.round((a.v-b.v)/b.v*100);return td(Math.abs(p)<5?"Steady":(p>0?"▲ ":"▼ ")+Math.abs(p)+"%","font-weight:700;color:var(--"+(Math.abs(p)<5?"mu":p>0?"ok":"bad")+")")};
+  return `<div class="card"><small style="color:var(--tx);font-weight:600">${esc(teamLbl(D.t))}</small>${tb}<tr>${th("Year",1)}${th("Sessions")}${th("Players")}${th("Total")}${th("Per session")}</tr>${Y.map(y=>{const a=D.yrs[y];return `<tr style="border-top:1px solid var(--bd)"><td style="padding:4px 3px"><b>${y}</b>${y===cy?" to date":""}</td>${td(a.k)}${td(a.u)}${td(a.tot)}${td(f1(a.v),"font-weight:700")}</tr>`}).join("")}</table>${any?`<details><summary style="cursor:pointer;color:var(--ac);font-weight:600;margin:8px 0 4px">Same month, year before</summary>${tb}<tr>${th("Month",1)}${th("Per session")}${th("Year before")}${th("Change")}</tr>${M.map(m=>{const b=D.mos[pv(m)];return `<tr style="border-top:1px solid var(--bd)"><td style="padding:4px 3px">${monLbl(m)}</td>${td(f1(D.mos[m].v))}${td(b?f1(b.v):"–")}${ch(m)}</tr>`}).join("")}</table></details>`:`<small style="display:block;margin-top:6px">Month against month appears once this team has records from a year earlier.</small>`}</div>`}
 function insHtml(){
   const ts=teams().filter(t=>S.sessions.some(s=>s.team===t&&s.att&&Object.keys(s.att).length)),cur=ts.includes(INT)?INT:"",A=(cur?[cur]:ts).map(insTeam),f1=v=>v==null?"–":v.toFixed(1),mut='style="color:var(--mu)"',bl=INC==="prev"?"previous quarter":"earlier 9 months";
   const sel=`<div class="two"><label class="pn-l">Team<select data-f="inst"><option value="">All teams</option>${ts.map(t=>`<option value="${esc(t)}" ${t===cur?"selected":""}>${esc(teamLbl(t))}</option>`).join("")}</select></label><label class="pn-l">Compare last quarter with<select data-f="insc"><option value="rest" ${INC==="rest"?"selected":""}>Earlier 9 months</option><option value="prev" ${INC==="prev"?"selected":""}>Previous quarter</option></select></label></div>`;
@@ -470,7 +499,7 @@ function insHtml(){
   const dn=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],days=`<div class="card">${A.map(D=>{const m=Math.max(1,...D.wd.map(w=>w.v));return `<small style="color:var(--tx);font-weight:600">${esc(teamLbl(D.t))}</small>${D.wd.map(w=>`<div class="bar"><b style="width:40px">${dn[w.d]}</b><div><i style="width:${w.v/m*100}%"></i></div><span>${w.v.toFixed(1)} <span ${mut}>(${w.k})</span></span></div>`).join("")||`<small>Not enough sessions yet.</small>`}`}).join('<div style="height:10px"></div>')}</div>`;
   const sk=A.map(D=>{const E=D.P0.map(o=>o.sk).filter(Boolean);if(!E.length)return"";const v=SK.map(k=>{const a=E.filter(e=>e[k]!=null).map(e=>e[k]/mx(e)*10);return{k,v:a.length?a.reduce((x,y)=>x+y,0)/a.length:null}}).filter(x=>x.v!=null).sort((a,b)=>b.v-a.v);return `<div class="card"><small style="color:var(--tx);font-weight:600">${esc(teamLbl(D.t))} · ${E.length} player${E.length===1?"":"s"}</small>${v.map((x,i)=>`<div class="bar"><b>${x.k}</b><div><i style="width:${x.v*10}%;${v.length>2&&i>=v.length-2?"background:var(--warn)":""}"></i></div><span>${x.v.toFixed(1)}</span></div>`).join("")}</div>`}).join("");
   const R=X.filter(o=>o.r!=null),W=600,H=300,px=v=>40+v/100*545,py=v=>270-v/100*250,sc=R.length?`<div class="card"><svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Technical rating against last quarter attendance" style="display:block"><rect x="${px(60)}" y="${py(50)}" width="${px(100)-px(60)}" height="${py(0)-py(50)}" fill="var(--warn)" opacity=".1"/>${[0,25,50,75,100].map(v=>`<line x1="40" x2="585" y1="${py(v)}" y2="${py(v)}" stroke="currentColor" opacity=".13"/><text x="34" y="${py(v)+4}" text-anchor="end" font-size="12" fill="currentColor" opacity=".7">${v}%</text>`).join("")}${[0,20,40,60,80,100].map(v=>`<text x="${px(v)}" y="288" text-anchor="middle" font-size="12" fill="currentColor" opacity=".7">${v}%</text>`).join("")}${R.map(o=>`<circle data-a="openP" data-id="${esc(o.p.id)}" cx="${px(o.r)}" cy="${py(o.q)}" r="7" fill="${o.r>=60&&o.q<50?"var(--warn)":"var(--ac)"}" fill-opacity=".8" style="cursor:pointer"><title>${esc(o.p.name)}: rating ${o.r}%, attendance ${o.q}%</title></circle>`).join("")}</svg><small>Across: technical rating. Up: attendance last quarter. Tap a dot to open the player.</small></div>`:"";
-  return `${sel}<small>Updates with every session and evaluation you save. Last quarter = ${new Date(qStart()+"T00:00:00Z").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"})} to today, compared with the ${bl}.</small><h2>Teams at a glance</h2>${kf}<h2>Attendance by month</h2><small style="margin:-4px 0 8px"><b style="color:var(--ac)">Line</b>: average players per session. <b style="color:var(--ac)">Bars</b>: different players who attended in the month. <b>Total</b>: all attendances in the month.</small>${A.map(D=>`<div class="card"><small style="color:var(--tx);font-weight:600">${esc(teamLbl(D.t))} · last 12 months</small>${insLine(D)}</div>`).join("")}<h2>How often players came last quarter</h2>${bands}<h2>Attendance by weekday</h2><small style="margin:-4px 0 8px">Average players per session over 12 months, with the number of sessions. Days with fewer than 5 sessions are left out.</small>${days}`
+  return `${sel}<small>Updates with every session and evaluation you save. Last quarter = ${new Date(qStart()+"T00:00:00Z").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"})} to today, compared with the ${bl}.</small><h2>Teams at a glance</h2>${kf}<h2>Attendance by month</h2><small style="margin:-4px 0 8px"><b style="color:var(--ac)">Line</b>: average players per session. <b style="color:var(--ac)">Bars</b>: different players who attended in the month. <b>Total</b>: all attendances in the month.</small>${A.map(D=>`<div class="card"><small style="color:var(--tx);font-weight:600">${esc(teamLbl(D.t))} · last 12 months</small>${insLine(D)}</div>`).join("")}<h2>Year by year</h2><small style="margin:-4px 0 8px"><b>Players</b>: different players who attended. <b>Total</b>: all attendances. <b>Per session</b>: average players. Past years stay the same when players or teams move up.</small>${A.map(insYoY).join("")}<h2>How often players came last quarter</h2>${bands}<h2>Attendance by weekday</h2><small style="margin:-4px 0 8px">Average players per session over 12 months, with the number of sessions. Days with fewer than 5 sessions are left out.</small>${days}`
   +list("Most consistent","Highest attendance last quarter.",topQ,o=>row(o,o.r!=null?"rating "+o.r+"%":"not rated",o.q+"%"),"No attendance last quarter.")
   +list("Regulars who almost stopped",`Came to 40% or more in the ${bl}, and 10% or less last quarter.`,lost,o=>row(o,"was "+o.b+"%",o.q+"%"),"None. Your regulars are still coming.")
   +(R.length?`<h2>Attendance and technical level</h2>${sc}`:"")
@@ -484,7 +513,7 @@ function dashTab(){
   if(DV==="ins")return heroHtml()+lkCard()+insSeg()+insHtml();
   const cur=today().slice(0,7),mons=[...new Set([cur,...S.sessions.map(s=>String(s.date).slice(0,7))])].sort().reverse(),ym=mons.includes(S.dashm)?S.dashm:cur,start=ym+"-01",end=ym+"-31";
   const cards=teams().map(t=>teamCard(t,ym)).join("");
-  const indCard=(()=>{const reg=S.players.filter(p=>!p.team),ids=new Set(reg.map(p=>p.id));if(!reg.length)return"";const ss=S.sessions.filter(s=>!(s.team||"")&&s.date>=start&&s.date<=end&&s.att&&Object.keys(s.att).length);const cnt={};ss.forEach(s=>Object.keys(s.att).forEach(id=>{if(ids.has(id)&&(s.att[id]==="P"||s.att[id]==="L"))cnt[id]=(cnt[id]||0)+1}));const who=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]),tot=who.reduce((a,id)=>a+cnt[id],0),days=new Set(ss.map(s=>s.date)).size,pct=Math.round(who.length/reg.length*100);return `<div class="card"><h3 style="margin-top:0">Individuals</h3><div class="stats"><div><b>${reg.length}</b>registered</div><div><b>${who.length}</b>trained</div><div><b>${ss.length}</b>lessons</div><div><b>${tot}</b>player sessions</div></div><div class="bar" style="margin-top:10px"><div><i style="width:${pct}%;background:${attCol(pct)}"></i></div><span>${pct}%</span></div><small>${days} training day${days===1?"":"s"}${who.length?" · most sessions: "+esc(P(who[0]).name)+" ("+cnt[who[0]]+")":""}</small></div>`})();
+  const indCard=(()=>{const reg=memOf("",start,end),ids=teamIdx("");if(!reg.length)return"";const ss=S.sessions.filter(s=>!(s.team||"")&&s.date>=start&&s.date<=end&&s.att&&Object.keys(s.att).length);const cnt={};ss.forEach(s=>hereIn(ids,s).forEach(id=>{cnt[id]=(cnt[id]||0)+1}));const who=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]),tot=who.reduce((a,id)=>a+cnt[id],0),days=new Set(ss.map(s=>s.date)).size,pct=Math.round(who.length/reg.length*100);return `<div class="card"><h3 style="margin-top:0">Individuals</h3><div class="stats"><div><b>${reg.length}</b>registered</div><div><b>${who.length}</b>trained</div><div><b>${ss.length}</b>lessons</div><div><b>${tot}</b>player sessions</div></div><div class="bar" style="margin-top:10px"><div><i style="width:${pct}%;background:${attCol(pct)}"></i></div><span>${pct}%</span></div><small>${days} training day${days===1?"":"s"}${who.length?" · most sessions: "+esc((everP(who[0])||{}).name||"")+" ("+cnt[who[0]]+")":""}</small></div>`})();
   const chart=(()=>{const gs=[...teams(),""],cols=["#4f7cff","#1aa39a","#e0a030","#8e5bd9"],nm=g=>g||"Individuals",ms=[];const first=S.sessions.map(q=>String(q.date).slice(0,7)).filter(Boolean).sort()[0]||cur,N=Math.max(6,Math.min(18,(Number(cur.slice(0,4))-Number(first.slice(0,4)))*12+Number(cur.slice(5))-Number(first.slice(5))+1));{let [y,m]=cur.split("-").map(Number);for(let i=0;i<N;i++){ms.unshift(y+"-"+String(m).padStart(2,"0"));m--;if(!m){m=12;y--}}}
     const val=(g,m)=>{let n=0;const who=new Set();S.sessions.forEach(s=>{if((s.team||"")!==g||!String(s.date).startsWith(m)||!s.att)return;const k=Object.keys(s.att);if(!k.length)return;if(DC==="ses")n++;else k.forEach(id=>{if(s.att[id]==="P"||s.att[id]==="L"){n++;who.add(id)}})});return DC==="pl"?who.size:n};
     const D=gs.map(g=>ms.map(m=>val(g,m)));const mx=Math.max(1,...D.flat()),step=[1,2,5,10,20,25,50,100,200,250,500,1000].find(x=>mx/x<=5)||1000,top=Math.ceil(mx/step)*step;
@@ -547,7 +576,7 @@ function etfRankList(){const{g,srch}=pctx(),q=norm(Q).split(/\s+/).filter(Boolea
   return head+`<h2>${srch?"Search results":esc(teamLbl(g))} · ETF rankings <span>${rows.length}</span></h2>`+(rows.length?rows.map(row).join(""):`<p class="empty">No players with an ETF ID here.</p>`)+(noId.length?`<h2>No ETF ID <span>${noId.length}</span></h2>`+noId.map(p=>`<div class="row" data-a="openP" data-id="${p.id}"><div><b dir="auto">${esc(p.name)}</b><small>Add the ETF ID in Edit player to see rankings and results.</small></div><i>›</i></div>`).join(""):"");
 }
 
-const APPV="1.14.1",APPB="1 Jan 2027";
+const APPV="1.15.0",APPB="1 Jan 2027";
 function meO(){const o=Object.assign({name:"C. Moataz Ghazal",title:"Tennis Coach",club:"Sporting Club"},S.me||{});if(/^eng\.?\s+moataz ghazal$/i.test(String(o.name||"").trim()))o.name="C. Moataz Ghazal";return o}
 const nmCore=n=>String(n||"").replace(/^(?:(?:eng|dr|mr|coach)\.?|c\.)\s+/i,"").trim();
 const COURT='<svg class="court" viewBox="0 0 440 280" aria-hidden="true"><path d="M100 24H340L436 262H4Z" fill="#d2643f"/><g fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"><path d="M100 24H340L436 262H4Z"/><path d="M130 24 58 262M310 24 382 262M116 70H324M88 170H352M220 70V170M220 252V262"/></g><path d="M70 82H370V116H70Z" fill="#2a1510" opacity=".38"/><path d="M66 80H374" stroke="#fff" stroke-width="6"/><path d="M68 78V122M372 78V122" stroke="#2a1510" stroke-width="6"/><ellipse cx="318" cy="232" rx="27" ry="7" fill="#7c2c15"/><circle cx="304" cy="206" r="25" fill="#dcec3f"/><path d="M285 190Q305 204 294 229M314 183Q306 206 328 213" fill="none" stroke="#fff" stroke-width="3.5"/></svg>';
@@ -624,10 +653,10 @@ const act={
   saveS(){const s=S.sessions.find(x=>x.id===view.id);if(!s)return;s.title=val("#xt");s.date=val("#xd")||s.date;s.time=val("#xm");s.planId=$("#xp").value;editOn=null;save();render()},
   teamShift(){const b=redBase();if(!b)return;const yNow=new Date().getFullYear();if(S.shiftY===yNow)return;const old="Red Team "+(b-2),nw="Orange Team "+(b-2);
     if(!confirm("Shift the teams up for the new season?\n\n• Red Team "+b+" becomes Red 2\n• Red Team "+(b-1)+" becomes Red 3\n• Red Team "+(b-2)+" moves to Orange and is renamed \""+nw+"\" (attendance, sessions and plans move with it)\n• Red 1 is left open for the new "+(b+1)+" players\n\nPress Backup first if you haven't. Continue?"))return;
-    const LG={y:yNow,old,nw,pb:S.redBase||0,ps:S.redSeason||0,p:[],s:[],q:[]};S.players.forEach(p=>{if(p.team===old){p.team=nw;LG.p.push(p.id)}});S.sessions.forEach(s=>{if(s.team===old){s.team=nw;LG.s.push(s.id)}});(S.plans||[]).forEach(q=>{if(q.team===old){q.team=nw;LG.q.push(q.id)}});S.shiftLog=LG;S.redSeason=yNow;if(S.grp===old)S.grp=nw;if(SCF===old)SCF=nw;if(PL.team===old)PL.team=nw;if(PL.vt===old)PL.vt=nw;
+    const LG={y:yNow,old,nw,pb:S.redBase||0,ps:S.redSeason||0,p:[],s:[],q:[]};S.players.forEach(p=>{if(p.team===old){p.team=nw;LG.p.push(p.id)}});S.sessions.forEach(s=>{if(s.team===old){s.team=nw;LG.s.push(s.id)}});(S.plans||[]).forEach(q=>{if(q.team===old){q.team=nw;LG.q.push(q.id)}});LG.h=[];S.players.concat(S.gone||[]).forEach(p=>(p.th||[]).forEach((e,i)=>{if(e.t===old){e.t=nw;LG.h.push([p.id,i])}}));S.shiftLog=LG;S.redSeason=yNow;if(S.grp===old)S.grp=nw;if(SCF===old)SCF=nw;if(PL.team===old)PL.team=nw;if(PL.vt===old)PL.vt=nw;
     S.redBase=b+1;S.shiftY=yNow;S.ts=Date.now();save();render()},
   teamUnshift(){const L=S.shiftLog;if(!L)return;if(!confirm("Undo the team shift of "+L.y+"?\n\n\""+L.nw+"\" goes back to \""+L.old+"\" and the Red levels return to what they were before."))return;
-    const P2=new Set(L.p),S2=new Set(L.s),Q2=new Set(L.q);S.players.forEach(p=>{if(P2.has(p.id)&&p.team===L.nw)p.team=L.old});S.sessions.forEach(s=>{if(S2.has(s.id)&&s.team===L.nw)s.team=L.old});(S.plans||[]).forEach(q=>{if(Q2.has(q.id)&&q.team===L.nw)q.team=L.old});
+    const P2=new Set(L.p),S2=new Set(L.s),Q2=new Set(L.q);S.players.forEach(p=>{if(P2.has(p.id)&&p.team===L.nw)p.team=L.old});(L.h||[]).forEach(([id,i])=>{const p=S.players.concat(S.gone||[]).find(x=>x.id===id),e=p&&p.th&&p.th[i];if(e&&e.t===L.nw)e.t=L.old});S.sessions.forEach(s=>{if(S2.has(s.id)&&s.team===L.nw)s.team=L.old});(S.plans||[]).forEach(q=>{if(Q2.has(q.id)&&q.team===L.nw)q.team=L.old});
     if(S.grp===L.nw)S.grp=L.old;if(SCF===L.nw)SCF=L.old;if(L.pb)S.redBase=L.pb;else delete S.redBase;if(L.ps)S.redSeason=L.ps;else delete S.redSeason;delete S.shiftY;delete S.shiftLog;S.ts=Date.now();save();render()},
   grp(d){S.grp=d.g;view=null;save();render()},
   addS(){const d=val("#sd")||ltoday(),n=wkN(d,val("#su")),ind=curG()===NONE,who=ind?whoGet("si"):[];if(ind&&whoMiss("si",who))return;for(let i=0;i<=n;i++){const q={id:uid(),title:val("#sti")||(ind?"Individual lesson":""),date:addD(d,7*i),time:val("#st")||"17:00",team:ind?"":curG(),planId:i?"":$("#sp").value,att:{},perf:{},notes:""};if(who.length)q.who=who.slice();S.sessions.push(q)}save();render()},
@@ -658,7 +687,7 @@ const ind=!(s.team||""),mo=monLbl(s.date.slice(0,7)),per=26,cols=R.length>20?2:1
   del(d){
     if(arm!==d.id){arm=d.id;render();return}
     arm=null;
-    if(d.t==="player"){if(PPH[d.id]&&sess)ppPut(sess.uid,d.id,null).then(ppKeep).catch(()=>{});S.players=S.players.filter(p=>p.id!==d.id);S.evals=S.evals.filter(e=>e.pid!==d.id);view=null}
+    if(d.t==="player"){if(PPH[d.id]&&sess)ppPut(sess.uid,d.id,null).then(ppKeep).catch(()=>{});{const g=P(d.id);if(g&&S.sessions.some(s=>s.att&&s.att[d.id]))(S.gone=S.gone||[]).push({id:g.id,th:thOf(g),x:ltoday()})}S.players=S.players.filter(p=>p.id!==d.id);S.evals=S.evals.filter(e=>e.pid!==d.id);view=null}
     else if(d.t==="session"){S.sessions=S.sessions.filter(s=>s.id!==d.id);view=null;rqGone(d.id)}
     else if(d.t==="eval")S.evals=S.evals.filter(e=>e.id!==d.id);
     else S.plans=S.plans.filter(p=>p.id!==d.id);
@@ -1156,7 +1185,7 @@ Object.assign(act,{
 
 /* ---- month count: attended / sessions held in the month so far. Team: every marked team session. Individual: every lesson booked for the player ---- */
 const isTouch=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(/Mac/.test(navigator.platform||"")&&navigator.maxTouchPoints>1);
-const mCnt=(p,ym)=>{const td=ltoday(),L=S.sessions.filter(s=>String(s.date).startsWith(ym)&&s.date<=td&&(isInd(p)?!(s.team||"")&&((s.who||[]).includes(p.id)||!!(s.att||{})[p.id]):s.team===p.team&&Object.keys(s.att||{}).length>0)),a=L.filter(s=>["P","L"].includes((s.att||{})[p.id])).length;return{a,t:L.length}};
+const mCnt=(p,ym)=>{const td=ltoday(),L=S.sessions.filter(s=>String(s.date).startsWith(ym)&&s.date<=td&&inT(p,s.team||"",s.date)&&(!(s.team||"")?((s.who||[]).includes(p.id)||!!(s.att||{})[p.id]):Object.keys(s.att||{}).length>0)),a=L.filter(s=>["P","L"].includes((s.att||{})[p.id])).length;return{a,t:L.length}};
 const mTxt=(p,ym)=>{const c=mCnt(p,ym);return c.t?monLbl(ym)+": "+c.a+"/"+c.t+" · "+Math.round(c.a/c.t*100)+"%":"no sessions in "+monLbl(ym)};
 /* ---- attendance file import: always reviewed before anything is saved ---- */
 let IM=null;
@@ -1203,20 +1232,20 @@ Object.assign(act,{
 });
 
 /* ---- team status report (PDF): one per team, for the chosen month ---- */
-const prLbl=s=>{const a=s.att||{},k=Object.keys(a),n=s.team?Math.max(k.length,S.players.filter(p=>p.team===s.team).length):Math.max(k.length,(s.who||[]).length);return k.filter(i=>a[i]==="P"||a[i]==="L").length+"/"+n+" present"};
+const prLbl=s=>{const a=s.att||{},k=Object.keys(a),n=s.team?Math.max(k.length,sesMem(s).length,memOf(s.team,s.date,s.date).length):Math.max(k.length,(s.who||[]).length);return k.filter(i=>a[i]==="P"||a[i]==="L").length+"/"+n+" present"};
 let RPM="";
 const RPS={month:["Attendance","attendance"],quarter:["Quarter att.","quarter attendance"],tech:["Technical","technical rating"],alpha:["Alphabetical","name"]},rpSo=()=>RPS[S.rps]?S.rps:"month";
 const rpMons=t=>[...new Set(S.sessions.filter(s=>s.team===t&&s.date<=ltoday()&&Object.keys(s.att||{}).length).map(s=>String(s.date).slice(0,7)))].sort().reverse();
 /* report period: "YYYY-MM" month, "Q" last quarter (rolling 3 months), "YYYY" annual */
 const rpYrs=t=>[...new Set(rpMons(t).map(m=>m.slice(0,4)))],rpPer=t=>{const M=rpMons(t);return M.includes(RPM)||(M.length&&RPM==="Q")||rpYrs(t).includes(RPM)?RPM:M[0]};
-const rpCnt=(p,k)=>{if(k!=="Q"&&k.length>4)return mCnt(p,k);const f=S.sessions.filter(s=>s.team===p.team&&s.att&&s.att[p.id]).map(s=>s.date).sort()[0],td=ltoday(),q=qStart(),L=f?S.sessions.filter(s=>s.team===p.team&&s.date>=f&&s.date<=td&&(k==="Q"?s.date>=q:String(s.date).startsWith(k))&&Object.keys(s.att||{}).length):[];return{a:L.filter(s=>["P","L"].includes((s.att||{})[p.id])).length,t:L.length}};
+const rpCnt=(p,k,t)=>{const mm=k!=="Q"&&k.length>4,f=mm?"0":S.sessions.filter(s=>s.team===t&&s.att&&s.att[p.id]&&inT(p,t,s.date)).map(s=>s.date).sort()[0],td=ltoday(),q=qStart(),L=f?S.sessions.filter(s=>s.team===t&&inT(p,t,s.date)&&s.date>=f&&s.date<=td&&(k==="Q"?s.date>=q:String(s.date).startsWith(k))&&Object.keys(s.att||{}).length):[];return{a:L.filter(s=>["P","L"].includes((s.att||{})[p.id])).length,t:L.length}};
 const rpLbl=t=>{const m=/^(Red|Orange|Green)( \d)?\b.*?(\d{4})/i.exec(teamLbl(t));return m?m[1]+(m[2]||"")+" Team ("+m[3]+")":sName({team:t})};
 function rpBtns(t){const M=t?rpMons(t):[],mo=t?rpPer(t):"";return `${!t?"":M.length?`<div class="rp-b"><button data-a="tmRep" data-t="${esc(t)}" aria-label="Status report PDF for ${esc(teamLbl(t))}">⬇ Report PDF</button><label class="pn-l">Period<select data-f="rpm"><option value="Q" ${mo==="Q"?"selected":""}>Last quarter</option>${rpYrs(t).map(y=>`<option value="${y}" ${mo===y?"selected":""}>Annual ${y}</option>`).join("")}${M.map(m=>`<option value="${m}" ${m===mo?"selected":""}>${monLbl(m)}</option>`).join("")}</select></label><label class="pn-l">Players<select data-f="rpp"><option value="all">All registered</option><option value="act" ${S.rpp==="act"?"selected":""}>Last quarter</option></select></label><label class="pn-l">Sort by<select data-f="rps">${Object.keys(RPS).map(k=>`<option value="${k}" ${k===rpSo()?"selected":""}>${RPS[k][0]}</option>`).join("")}</select></label></div>`:`<small style="margin:0 0 10px">No attendance marked for this team yet, so there is no report to print.</small>`}<button data-a="imPick" style="width:100%;margin:0 0 10px">Import attendance</button>`}
 document.addEventListener("change",e=>{const f=e.target.dataset.f;if(f==="rpm")RPM=e.target.value;else if(f==="rpp"||f==="rps"){S[f]=e.target.value;save()}});
 function tmRepHtml(t){
-  const mo=rpPer(t),isQ=mo==="Q",isY=!isQ&&mo.length===4,lng=isQ||isY,td=ltoday(),q0=qStart(),inP=d=>isQ?d>=q0:String(d).startsWith(mo),cur=!isQ&&td.startsWith(mo),yr=isY?mo:td.slice(0,4),dl=d=>new Date(d+"T00:00:00Z").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"}),pl=S.players.filter(p=>p.team===t),ids=new Set(pl.map(p=>p.id)),here=s=>Object.keys(s.att).filter(id=>ids.has(id)&&["P","L"].includes(s.att[id])).length;
+  const mo=rpPer(t),isQ=mo==="Q",isY=!isQ&&mo.length===4,lng=isQ||isY,td=ltoday(),q0=qStart(),inP=d=>isQ?d>=q0:String(d).startsWith(mo),cur=!isQ&&td.startsWith(mo),yr=isY?mo:td.slice(0,4),dl=d=>new Date(d+"T00:00:00Z").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"}),pl=memOf(t,isQ?q0:isY?mo+"-01-01":mo+"-01",isQ?td:isY?mo+"-12-31":mo+"-31"),ids=teamIdx(t),here=s=>hereIn(ids,s).length;
   const ss=S.sessions.filter(s=>s.team===t&&inP(s.date)&&s.date<=td&&Object.keys(s.att||{}).length).sort((a,b)=>(a.date+(a.time||"")).localeCompare(b.date+(b.time||"")));
-  const X0=pl.map(p=>{const c=rpCnt(p,mo),k=techPct(p.id),yc=isQ?rpCnt(p,yr):null;return{n:p.name,c,yq:yc&&yc.t?Math.round(yc.a/yc.t*100):null,r:c.t?Math.round(c.a/c.t*100):0,te:k==null?null:Math.min(100,Math.round(k)),qu:attStats(p.id,"Q").rate,k:actQ(p)||(!lng&&c.a>0)}}).sort((a,b)=>{const so=rpSo(),d=k=>(b[k]??-1)-(a[k]??-1),n=a.n.localeCompare(b.n,"ar");return so==="alpha"?n:so==="tech"?d("te")||d("r")||n:so==="quarter"?d("qu")||d("r")||n:d("r")||d("te")||n});
+  const X0=pl.map(p=>{const c=rpCnt(p,mo,t),k=techPct(p.id),yc=isQ?rpCnt(p,yr,t):null;return{n:p.name+(!p.x&&(p.team||"")!==t?" (moved)":""),c,yq:yc&&yc.t?Math.round(yc.a/yc.t*100):null,r:c.t?Math.round(c.a/c.t*100):0,te:k==null?null:Math.min(100,Math.round(k)),qu:attStats(p.id,"Q").rate,k:actQ(p)||(!lng&&c.a>0)}}).sort((a,b)=>{const so=rpSo(),d=k=>(b[k]??-1)-(a[k]??-1),n=a.n.localeCompare(b.n,"ar");return so==="alpha"?n:so==="tech"?d("te")||d("r")||n:so==="quarter"?d("qu")||d("r")||n:d("r")||d("te")||n});
   const qo=S.rpp==="act",X=qo?X0.filter(x=>x.k):X0,act=X0.filter(x=>x.c.a).length,tot=ss.reduce((a,s)=>a+here(s),0),av=ss.length?Math.round(tot/ss.length*10)/10:0,col=v=>v>=75?"#2f8f4f":v>=50?"#c98a14":"#d0392b";
   const bar=(l,v,c,no)=>`<div style="display:flex;align-items:center;gap:6px;font-size:10px;line-height:10.5px;color:#444"><span style="width:78px;flex:none">${l}</span><span style="flex:1;height:6px;background:#ead8d0;border-radius:3px;overflow:hidden"><i style="display:block;height:6px;width:${v||0}%;background:${c}"></i></span><b style="width:52px;flex:none;text-align:right;font-weight:${v==null?400:700};color:${v==null?"#777":"#222"}">${v==null?no:v+"%"}</b></div>`;
   const row=(x,i,h)=>`<div style="height:${h}px;box-sizing:border-box;border-bottom:1px solid #e3cfc6;display:flex;flex-direction:column;justify-content:center;overflow:hidden"><div style="display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:13px;line-height:17px;margin-bottom:1px"><span style="width:1.8em;flex:none;color:#666">${i}</span><b dir="auto" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;text-align:left">${esc(x.n)}</b><b style="flex:none;min-width:2.6em;text-align:right">${x.c.t?x.c.a+"/"+x.c.t:"–"}</b><span style="flex:none;width:5.4em;text-align:center;border-radius:99px;font-weight:700;font-size:11px;line-height:15px;${x.c.t?"background:"+col(x.r)+";color:#fff":""}">${x.c.t?x.r+"%":""}</span></div><div style="padding:0 66px 0 28px">${bar("Technical",x.te,"#2a6db5","not rated")}${isQ?bar("Annual att.",x.yq,col(x.yq||0),"no data"):bar("Quarter att.",x.qu,col(x.qu||0),"no data")}</div></div>`;
