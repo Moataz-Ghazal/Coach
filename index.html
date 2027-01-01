@@ -547,7 +547,7 @@ function etfRankList(){const{g,srch}=pctx(),q=norm(Q).split(/\s+/).filter(Boolea
   return head+`<h2>${srch?"Search results":esc(teamLbl(g))} · ETF rankings <span>${rows.length}</span></h2>`+(rows.length?rows.map(row).join(""):`<p class="empty">No players with an ETF ID here.</p>`)+(noId.length?`<h2>No ETF ID <span>${noId.length}</span></h2>`+noId.map(p=>`<div class="row" data-a="openP" data-id="${p.id}"><div><b dir="auto">${esc(p.name)}</b><small>Add the ETF ID in Edit player to see rankings and results.</small></div><i>›</i></div>`).join(""):"");
 }
 
-const APPV="1.13.1",APPB="1 Jan 2027";
+const APPV="1.14.0",APPB="1 Jan 2027";
 function meO(){const o=Object.assign({name:"C. Moataz Ghazal",title:"Tennis Coach",club:"Sporting Club"},S.me||{});if(/^eng\.?\s+moataz ghazal$/i.test(String(o.name||"").trim()))o.name="C. Moataz Ghazal";return o}
 const nmCore=n=>String(n||"").replace(/^(?:(?:eng|dr|mr|coach)\.?|c\.)\s+/i,"").trim();
 const COURT='<svg class="court" viewBox="0 0 440 280" aria-hidden="true"><path d="M100 24H340L436 262H4Z" fill="#d2643f"/><g fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"><path d="M100 24H340L436 262H4Z"/><path d="M130 24 58 262M310 24 382 262M116 70H324M88 170H352M220 70V170M220 252V262"/></g><path d="M70 82H370V116H70Z" fill="#2a1510" opacity=".38"/><path d="M66 80H374" stroke="#fff" stroke-width="6"/><path d="M68 78V122M372 78V122" stroke="#2a1510" stroke-width="6"/><ellipse cx="318" cy="232" rx="27" ry="7" fill="#7c2c15"/><circle cx="304" cy="206" r="25" fill="#dcec3f"/><path d="M285 190Q305 204 294 229M314 183Q306 206 328 213" fill="none" stroke="#fff" stroke-width="3.5"/></svg>';
@@ -940,7 +940,7 @@ const pnAll=()=>PN.L.concat((S.drills||[]).map(pnOwn));
 const pnDrill=id=>PN.BYID[id]||pnAll().find(d=>d.id===id);
 const pnBmin=k=>PL.blocks[k].reduce((a,i)=>a+i.min,0),pnTotal=()=>PNB.reduce((s,b)=>s+pnBmin(b.k),0);
 const pnPlanTotal=p=>Array.isArray(p.blocks)?p.blocks.reduce((a,b)=>a+(+b.min||0),0):PNB.reduce((s,b)=>s+(p.blocks[b.k]||[]).reduce((a,i)=>a+i.min,0),0);
-const pnStrip=()=>{const t=pnTotal();return `<div class="pn-strip">${PNB.map(b=>{const m=pnBmin(b.k);return `<div class="pn-seg" style="--c:${b.c};flex:${Math.max(m,8)} 1 0;${m?"":"opacity:.55"}"><b>${b.n}</b>${m} min</div>`}).join("")}</div><div class="pn-sum"><b class="${t===90?"ok":"warn"}">${t} / 90 min</b> <small style="display:inline">${t===90?"Fills the 90 minutes.":t<90?(90-t)+" min still to plan.":(t-90)+" min over: trim a drill."}</small></div>`};
+const pnStrip=()=>{const t=pnTotal(),T=apDur(PL.team);return `<div class="pn-strip">${PNB.map(b=>{const m=pnBmin(b.k);return `<div class="pn-seg" style="--c:${b.c};flex:${Math.max(m,8)} 1 0;${m?"":"opacity:.55"}"><b>${b.n}</b>${m} min</div>`}).join("")}</div><div class="pn-sum"><b class="${t===T?"ok":"warn"}">${t} / ${T} min</b> <small style="display:inline">${t===T?"Fills the session.":t<T?(T-t)+" min still to plan.":(t-T)+" min over: trim a drill."}</small></div>`};
 const pnBlocks=()=>PNB.map(b=>{const it=PL.blocks[b.k];return `<div class="pn-blk"><div class="pn-bh" style="--c:${b.c}"><b>${b.n}</b><small style="display:inline">${pnBmin(b.k)} min · usual ${b.t}</small></div>${it.length?it.map((i,n)=>{const d=pnDrill(i.id);return `<div class="pn-it pn-bld"><span class="pn-th" data-a="pnOpen" data-id="${esc(i.id)}">${d?PN.svg(d.dia,0,d.cat==="adult"):""}</span><div data-a="pnOpen" data-id="${esc(i.id)}"><b>${esc(d?d.name:"Removed drill")}</b><small>${esc(d?d.move:"")}</small></div><div class="pn-step"><span class="pn-mv"><button data-a="pnMv" data-b="${b.k}" data-n="${n}" data-d="-1" aria-label="move up">↑</button><button data-a="pnMv" data-b="${b.k}" data-n="${n}" data-d="1" aria-label="move down">↓</button></span><span class="pn-tm"><button data-a="pnMin" data-b="${b.k}" data-n="${n}" data-d="-5" aria-label="less time">−</button><span>${i.min}′</span><button data-a="pnMin" data-b="${b.k}" data-n="${n}" data-d="5" aria-label="more time">+</button></span><button class="pn-x" data-a="pnRm" data-b="${b.k}" data-n="${n}" aria-label="remove">×</button></div></div>`}).join(""):`<div class="pn-emp">Empty. Pick a drill from the library below${pnHas()?", or press Suggest drills":""}.</div>`}</div>`}).join("");
 const PNPED=[["all","All drills"],["game","Game-based (all)"],["cla","Constraints-led"],["gba","Open game play"]],PNAREAS=["Forehand & backhand","Control & placement","Movement","Serve & return","Net play","Doubles","Games & points"];
 const pnPedOk=d=>PL.pedF==="all"||(PL.pedF==="game"?!!d.ped:d.ped===PL.pedF);
@@ -1072,17 +1072,25 @@ const apIso=(y,w,d)=>new Date(apStart(y)+(w-1)*6048e5+d*864e5).toISOString().sli
 const apNow=y=>{const n=Math.floor((Date.parse(ltoday()+"T00:00:00Z")-apStart(y))/6048e5)+1;return n>=1&&n<=52?n:0};
 const apYr=()=>{if(!S.ap)return 0;const ys=Object.keys(S.ap.seasons);if(!ys.includes(String(AP.s))){AP.s=ys.filter(y=>apNow(y)).pop()||S.ap.cur||ys[ys.length-1]}return AP.s};
 const apWks=y=>(S.ap&&S.ap.seasons[y]||{weeks:[]}).weeks;
-const apFind=id=>{if(!S.ap)return null;for(const y in S.ap.seasons){const q=S.ap.seasons[y].weeks.find(w=>w.id===id);if(q)return q}return null};
+/* S.ap is the annual plan on screen, S.apx holds the other teams' plans */
+const apAll=()=>S.ap?[S.ap].concat(S.apx||[]):[];
+const apKey=a=>String(a.key||a.name||"plan");
+const apGrp=a=>{const y=Object.keys(a.seasons).pop();return a.seasons[y].group||""};
+const apDur=t=>{const a=t&&apAll().find(x=>apGrp(x)&&t.includes(apGrp(x))&&x.dur);return a?+a.dur:90};
+const apShow=k=>{const L=apAll(),i=L.findIndex(a=>apKey(a)===k);if(i<1)return;const a=L.splice(i,1)[0];S.ap=a;S.apx=L;AP={s:a.cur||0,w:0,ed:false,mo:null,msg:""}};
+const apFind=id=>{for(const a of apAll())for(const y in a.seasons){const q=a.seasons[y].weeks.find(w=>w.id===id);if(q)return q}return null};
 const pnExK=q=>(q.team||"")+(q.season?"|"+q.season:"");
 const planBy=id=>S.plans.find(q=>q.id===id)||apFind(id);
-function apLib(){const a=S&&S.ap;if(!a||apLib.a===a)return;apLib.a=a;(a.L||[]).forEach(d=>{if(!PN.BYID[d.id]){PN.L.push(d);PN.BYID[d.id]=d}});for(const k in a.D||{})if(!PN.D[k])PN.D[k]=a.D[k]}
+function apLib(){if(S)apAll().forEach(apLib1)}
+const apSeen=new WeakSet();
+function apLib1(a){if(apSeen.has(a))return;apSeen.add(a);(a.L||[]).forEach(d=>{if(!PN.BYID[d.id]){PN.L.push(d);PN.BYID[d.id]=d}});for(const k in a.D||{})if(!PN.D[k])PN.D[k]=a.D[k]}
 const apSub=q=>[q.sec,q.mv,q.tac].filter(Boolean).map(esc).join(" · ");
 const apEv=q=>q.ev?`<span class="ap-ev${q.evk==="break"?" br":""}">${esc(q.ev)}${q.tbc?" · "+(q.evk==="break"?"expected":"date to confirm"):""}</span>`:"";
 const apName=q=>q.evk==="break"?q.ev||"Break":q.main||"No focus yet";
-const apNotes=q=>`Main skill: ${q.main}${q.sec?"; secondary "+q.sec:""}.${q.mv?" Movement focus: "+q.mv+".":""}${q.tac?" Tactical theme: "+q.tac+".":""}${q.ev?" Event: "+q.ev+".":""}${q.tip?" "+q.tip:""}`;
+const apNotes=q=>`Main skill: ${q.main}${q.sec?"; secondary "+q.sec:""}.${q.mv?" Movement focus: "+q.mv+".":""}${q.tac?" Tactical theme: "+q.tac+".":""}${q.tg?" Target: "+q.tg+".":""}${q.ev?" Event: "+q.ev+".":""}${q.tip?" "+q.tip:""}`;
 const apSeg=()=>`<div class="seg" role="tablist" style="margin:0 0 14px"><button role="tab" aria-selected="${PL.sec!=="ses"}" class="${PL.sec!=="ses"?"on":""}" data-a="apSec" data-v="year">Annual plan</button><button role="tab" aria-selected="${PL.sec==="ses"}" class="${PL.sec==="ses"?"on":""}" data-a="apSec" data-v="ses">Sessions &amp; drills</button></div>`;
 function apView(){
-  const pick=`<input type="file" id="apf" accept=".json,application/json" hidden>`;
+  const pick=`<input type="file" id="apf" accept=".json,application/json" multiple hidden>`;
   if(!S.ap)return `<h1>Planner</h1>${apSeg()}<div class="card" style="text-align:center;padding:28px 18px"><b style="font-size:18px">No annual plan yet</b><p style="color:var(--mu);margin:6px 0 16px">Load your annual plan file. It is kept in your private notebook and syncs to your other devices.</p><button class="pri" data-a="apPick">Load plan file</button>${pick}<small id="apmsg" style="margin-top:8px"></small></div>`;
   const y=apYr(),W=apWks(y),now=apNow(y);
   if(AP.w)return apWeek(y,W.find(q=>q.week===AP.w)||W[0]);
@@ -1092,20 +1100,22 @@ function apView(){
   const mix=Object.keys(APC).filter(k=>k!=="break").map(k=>[k,W.filter(q=>q.cat===k).length]).filter(a=>a[1]);
   if(AP.mo===null)AP.mo=cur?cur.m:0;
   const list=months.map(m=>{const ws=W.filter(q=>q.m===m),e=ws.filter(q=>q.ev).map(q=>q.ev);return `<details class="card ap-mo" data-m="${m}" ${AP.mo===m?"open":""}><summary>${APM[m]} <small style="display:inline;font-weight:400">WK ${ws[0].week}–${ws[ws.length-1].week}${e.length?" · "+[...new Set(e)].map(esc).join(", "):""}</small></summary>${ws.map(q=>`<div class="ap-w" style="--k:${(APC[q.cat]||APC.rally)[1]}" data-a="apOpen" data-w="${q.week}"><div class="ap-wn"><b>${q.week}</b><small>${apDt(apStart(y)+(q.week-1)*6048e5)}</small></div><div><b dir="auto">${esc(apName(q))}</b>${q.evk==="break"?`<small>No session${q.tbc?" · expected dates":""}</small>`:`<small dir="auto">${apSub(q)}</small>${apEv(q)}`}</div></div>`).join("")}</details>`}).join("");
-  const tms=teams(),g=S.ap.seasons[y].group||"",def=AP.tm&&tms.includes(AP.tm)?AP.tm:tms.find(t=>t.includes(g))||"";
+  const tms=teams(),g=S.ap.seasons[y].group||"",def=AP.tm&&tms.includes(AP.tm)?AP.tm:g&&tms.find(t=>t.includes(g))||"";
+  const al=apAll(),nm=a=>a.name||"Annual plan";
   return `<h1>Planner</h1>${apSeg()}
+  ${al.length>1?`<label class="pn-l">Annual plan<select data-f="apsel" aria-label="Annual plan to show">${al.slice().sort((a,b)=>nm(a).localeCompare(nm(b))).map(a=>`<option value="${esc(apKey(a))}" ${a===S.ap?"selected":""}>${esc(nm(a))}</option>`).join("")}</select></label>`:""}
   <div class="ap-h"><div><h2>${esc(S.ap.name||"Annual plan")} ${y}</h2><p>${tr.length} training weeks · ${evs.length} events · ${dr} drills</p>${nx?`<p>Next event: <b>${esc(nx.ev)}</b>, week ${nx.week} (${apRng(y,nx.week)})</p>`:""}</div><label>Season<select data-f="apy">${Object.keys(S.ap.seasons).map(k=>`<option ${k===String(y)?"selected":""}>${k}</option>`).join("")}</select></label></div>
   ${cur?`<div class="card ap-w ap-now" style="--k:${(APC[cur.cat]||APC.rally)[1]}" data-a="apOpen" data-w="${cur.week}"><div class="ap-wn"><b>${cur.week}</b><small>This week</small></div><div><b dir="auto">${esc(apName(cur))}</b><small>${cur.evk==="break"?"No session":apSub(cur)}</small>${apEv(cur)}</div></div>`:""}
   <div class="card ap-cal">${cal}<div class="ap-lg">${mix.map(([k,n])=>`<span><i style="background:${APC[k][1]}"></i>${APC[k][0]} ${n}</span>`).join("")}<span><i class="br"></i>Break ${W.length-tr.length}</span><span>★ Event</span></div></div>
   <h2>Month by month</h2>${list}
   <h2>Use this plan</h2><div class="card"><b>Weekly session plans for a team</b><small>Makes one session plan per training week and attaches it to that team's scheduled sessions that have no plan yet.</small><div style="height:8px"></div><select data-f="aptm" aria-label="Team"><option value="">Choose a team</option>${tms.map(t=>`<option value="${esc(t)}" ${t===def?"selected":""}>${esc(teamLbl(t))}</option>`).join("")}</select><button class="pri" data-a="apMake">Create weekly plans</button><small id="apmsg" style="margin-top:6px">${esc(AP.msg||"")}</small></div>
-  <div class="two"><button data-a="apPrint">Print or save PDF</button><button data-a="apPick">Load plan file</button></div>${pick}`;
+  <div class="two"><button data-a="apPrint">Print or save PDF</button><button data-a="apPick">Load plan files</button></div>${al.length>1?`<button data-a="apDrop" style="width:100%;margin-top:8px">Remove this annual plan</button>`:""}${pick}`;
 }
 function apWeek(y,q){
   const c=APC[q.cat]||APC.rally,br=q.evk==="break",f=(l,k)=>`<label class="pn-l">${l}<input id="ape-${k}" dir="auto" value="${esc(q[k]||"")}"></label>`;
   return `<div class="top"><button class="back" data-a="apBack">‹ Annual plan</button><div><button class="mini" data-a="apOpen" data-w="${q.week-1}" ${q.week<2?"disabled":""} aria-label="Previous week">‹</button> <button class="mini" data-a="apOpen" data-w="${q.week+1}" ${q.week>51?"disabled":""} aria-label="Next week">›</button></div></div>
   <div class="ap-h" style="background:${c[1]};margin-top:10px"><div><p>Week ${q.week} · ${apRng(y,q.week)} ${y}${q.phase?" · "+esc(q.phase):""}</p><h2 dir="auto">${esc(apName(q))}</h2>${q.sec?`<p dir="auto">with ${esc(q.sec)}</p>`:""}${q.evk==="event"?apEv(q):""}</div></div>
-  ${br?`<div class="card"><b>No session this week</b><small>${q.tbc?"Expected dates. If the holiday moves, use Move week below.":""}</small></div>`:`<div class="pn-facts"><div>Movement<b>${esc(q.mv||"-")}</b></div><div>Tactical theme<b>${esc(q.tac||"-")}</b></div></div>
+  ${br?`<div class="card"><b>No session this week</b><small>${q.tbc?"Expected dates. If the holiday moves, use Move week below.":""}</small></div>`:`<div class="pn-facts"><div>Movement<b>${esc(q.mv||"-")}</b></div><div>Tactical theme<b>${esc(q.tac||"-")}</b></div>${q.tg?`<div style="grid-column:1/-1">Target this week<b dir="auto">${esc(q.tg)}</b></div>`:""}</div>
   ${q.tip?`<div class="pn-cue" style="margin-top:8px">${esc(q.tip)}</div>`:""}${q.xl?`<small style="margin-top:8px">Drills and minutes from your Excel ${esc(q.xl)} sheet.</small>`:""}${q.add?`<small style="margin-top:4px">${q.main==="Match Play"?"The focus was blank in your Excel for this event week":"The focus was blank in your Excel for this week"}, so this one is a suggestion.</small>`:""}
   ${pnPlanView(q).replace(/^<h2>.*?<\/h2>(<p style[^>]*>.*?<\/p>)?/,`<h2>Session <span>${pnPlanTotal(q)} min</span></h2>`)}
   <button style="width:100%" data-a="apBuild">Open in session builder</button>`}
@@ -1120,17 +1130,18 @@ function apPrintHtml(){
 async function apLoad(f){const say=m=>{AP.msg=m;const e=pnG("apmsg");if(e)e.textContent=m};let R;try{R=JSON.parse(await f.text())}catch(e){say("That file couldn't be read. Choose the annual plan file (.json).");return}
   const ys=R&&R.seasons&&Object.keys(R.seasons),ok=R&&R.kind==="coach-annual-plan"&&ys.length&&ys.every(k=>/^\d{4}$/.test(k)&&Array.isArray(R.seasons[k].weeks)&&R.seasons[k].weeks.every(q=>q&&q.week&&q.blocks));
   if(!ok){say("That isn't an annual plan file. Choose the annual plan file (.json).");return}
-  if(S.ap&&!confirm("Replace the annual plan in the app with this file?\n\nChanges you made to its weeks are replaced. Session plans you already created stay."))return;
-  S.ap=R;AP={s:R.cur||0,w:0,ed:false,mo:null,msg:""};save();render();setStat("Annual plan loaded")}
-document.addEventListener("change",e=>{const t=e.target,f=t.dataset.f;if(t.id==="apf"){const x=t.files[0];t.value="";if(x)apLoad(x)}else if(f==="apy"){AP.s=t.value;AP.mo=null;AP.tm="";AP.msg="";render()}else if(f==="aptm")AP.tm=t.value});
+  const L=apAll(),i=L.findIndex(a=>apKey(a)===apKey(R));
+  if(i>=0&&!confirm("Replace "+(R.name||"this annual plan")+" in the app with this file?\n\nChanges you made to its weeks are replaced. Session plans you already created stay."))return;
+  if(i>=0)L.splice(i,1);S.apx=L;S.ap=R;AP={s:R.cur||0,w:0,ed:false,mo:null,msg:""};save();render();setStat("Annual plan loaded")}
+document.addEventListener("change",e=>{const t=e.target,f=t.dataset.f;if(t.id==="apf"){const X=[...t.files];t.value="";(async()=>{for(const x of X)await apLoad(x)})()}else if(f==="apsel"){apShow(t.value);save();render()}else if(f==="apy"){AP.s=t.value;AP.mo=null;AP.tm="";AP.msg="";render()}else if(f==="aptm")AP.tm=t.value});
 document.addEventListener("toggle",e=>{if(e.target.id==="aped")AP.ed=e.target.open;else if(e.target.classList&&e.target.classList.contains("ap-mo")){const m=+e.target.dataset.m;if(e.target.open)AP.mo=m;else if(AP.mo===m)AP.mo=-1}},true);
 Object.assign(act,{
   apSec(d){PL.sec=d.v;AP.w=0;window.scrollTo(0,0);render()},apPick(){pnG("apf").click()},
   apOpen(d){const w=+d.w;if(w<1||w>52)return;if(!AP.w)AP.y=window.scrollY;AP.w=w;AP.ed=false;window.scrollTo(0,0);render()},
   apBack(){AP.w=0;render();window.scrollTo(0,AP.y||0)},
   apSave(){const q=apWks(apYr()).find(x=>x.week===AP.w);if(!q)return;["ev","main","sec","mv","tac"].forEach(k=>q[k]=val("#ape-"+k));q.evk=val("#ape-evk");q.cat=q.evk==="break"?"break":val("#ape-cat");if(!q.ev&&q.evk==="event")q.evk="";q.focus={ground:"stroke",serve:"serve",net:"net",court:"allcourt",match:"match",orange:"orange",rally:"rally"}[q.cat]||"";q.add=0;const ok=pnG("ape-ok");if(!q.evk||ok&&ok.checked)q.tbc=0;AP.ed=false;save();render();setStat("Week "+q.week+" saved")},
-  apMove(d){const W=apWks(apYr()),a=W.find(x=>x.week===AP.w),b=W.find(x=>x.week===AP.w+ +d.d);if(!a||!b)return;["ev","evk","tbc","main","sec","mv","tac","cat","focus","add","xl","blocks"].forEach(k=>{const t=a[k];a[k]=b[k];b[k]=t});[a,b].forEach(q=>q.tip=q.evk==="break"?"":q.phase==="Ramadan"?"Ramadan: lighter intensity and longer rests between drills.":q.phase==="Summer"?"Summer: shade and a water break between blocks.":q.ev?"Event week: short drills, most of the time on match play.":"");AP.w=b.week;save();render();setStat("Moved to week "+b.week)},
-  apBuild(){const q=apWks(apYr()).find(x=>x.week===AP.w);if(!q)return;PL.name=q.title+" - "+q.main;PL.team="";PL.week=q.week;PL.focus=q.focus||"rally";PL.focus2=q.focus||"rally";PL.notes=apNotes(q);PNB.forEach(b=>PL.blocks[b.k]=(q.blocks[b.k]||[]).map(i=>({id:i.id,min:i.min})));PL.editId=null;PL.msg="From the annual plan. Save it as a new session plan when ready.";PL.open=true;PL.sec="ses";AP.w=0;window.scrollTo(0,0);render()},
+  apMove(d){const W=apWks(apYr()),a=W.find(x=>x.week===AP.w),b=W.find(x=>x.week===AP.w+ +d.d);if(!a||!b)return;["ev","evk","tbc","main","sec","mv","tac","tg","cat","focus","add","xl","blocks"].forEach(k=>{const t=a[k];a[k]=b[k];b[k]=t});[a,b].forEach(q=>q.tip=q.evk==="break"?"":q.phase==="Ramadan"?"Ramadan: lighter intensity and longer rests between drills.":q.phase==="Summer"?"Summer: shade and a water break between blocks.":q.ev?"Event week: short drills, most of the time on match play.":"");AP.w=b.week;save();render();setStat("Moved to week "+b.week)},
+  apBuild(){const q=apWks(apYr()).find(x=>x.week===AP.w);if(!q)return;PL.name=q.title+" - "+q.main;{const g=apGrp(S.ap);PL.team=g&&teams().find(t=>t.includes(g))||""}PL.week=q.week;PL.focus=q.focus||"rally";PL.focus2=q.focus||"rally";PL.notes=apNotes(q);PNB.forEach(b=>PL.blocks[b.k]=(q.blocks[b.k]||[]).map(i=>({id:i.id,min:i.min})));PL.editId=null;PL.msg="From the annual plan. Save it as a new session plan when ready.";PL.open=true;PL.sec="ses";AP.w=0;window.scrollTo(0,0);render()},
   apMake(){const y=apYr(),t=(document.querySelector('[data-f="aptm"]')||{}).value;if(!t){AP.msg="Choose a team first.";pnG("apmsg").textContent=AP.msg;return}
     const W=apWks(y).filter(q=>q.evk!=="break"&&PNB.some(b=>(q.blocks[b.k]||[]).length)),old=S.plans.filter(p=>p.apk&&p.team===t&&p.season===+y);
     if(!confirm(`Create ${W.length} weekly plans for ${teamLbl(t)}, season ${y}?\n\nThey are attached to this team's sessions that have no plan yet. ${old.length?"Weekly plans you made before from this annual plan are updated, except the ones you changed yourself.":"Your existing plans are not changed."}`))return;
@@ -1139,7 +1150,8 @@ Object.assign(act,{
       if(!p){p=Object.assign({id:uid()},o);S.plans.push(p);nw++}else if(p.savedAt>p.apAt)kp++;else{Object.assign(p,o);up++}
       const a=apIso(y,q.week,0),b=apIso(y,q.week,6);S.sessions.forEach(s=>{if(s.team===t&&!s.planId&&s.date>=a&&s.date<=b){s.planId=p.id;ln++}})});
     AP.msg=`${nw?nw+" plans created. ":""}${up?up+" updated. ":""}${kp?kp+" you changed were kept. ":""}${ln?ln+" sessions now have a plan.":"No scheduled sessions without a plan in this season."}`;save();render()},
-  apPrint(){prtGo(apPrintHtml())}
+  apPrint(){prtGo(apPrintHtml())},
+  apDrop(){const L=S.apx||[];if(!L.length||!confirm("Remove "+(S.ap.name||"this annual plan")+" from the app?\n\nSession plans you already created from it stay, but drills found only in this annual plan will show as removed. Keep its file if you may want it back."))return;S.ap=L[0];S.apx=L.slice(1);AP={s:0,w:0,ed:false,mo:null,msg:""};save();render()}
 });
 
 /* ---- month count: attended / sessions held in the month so far. Team: every marked team session. Individual: every lesson booked for the player ---- */
