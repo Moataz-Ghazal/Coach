@@ -547,7 +547,7 @@ function etfRankList(){const{g,srch}=pctx(),q=norm(Q).split(/\s+/).filter(Boolea
   return head+`<h2>${srch?"Search results":esc(teamLbl(g))} · ETF rankings <span>${rows.length}</span></h2>`+(rows.length?rows.map(row).join(""):`<p class="empty">No players with an ETF ID here.</p>`)+(noId.length?`<h2>No ETF ID <span>${noId.length}</span></h2>`+noId.map(p=>`<div class="row" data-a="openP" data-id="${p.id}"><div><b dir="auto">${esc(p.name)}</b><small>Add the ETF ID in Edit player to see rankings and results.</small></div><i>›</i></div>`).join(""):"");
 }
 
-const APPV="1.13.0",APPB="1 Jan 2027";
+const APPV="1.13.1",APPB="1 Jan 2027";
 function meO(){const o=Object.assign({name:"C. Moataz Ghazal",title:"Tennis Coach",club:"Sporting Club"},S.me||{});if(/^eng\.?\s+moataz ghazal$/i.test(String(o.name||"").trim()))o.name="C. Moataz Ghazal";return o}
 const nmCore=n=>String(n||"").replace(/^(?:(?:eng|dr|mr|coach)\.?|c\.)\s+/i,"").trim();
 const COURT='<svg class="court" viewBox="0 0 440 280" aria-hidden="true"><path d="M100 24H340L436 262H4Z" fill="#d2643f"/><g fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"><path d="M100 24H340L436 262H4Z"/><path d="M130 24 58 262M310 24 382 262M116 70H324M88 170H352M220 70V170M220 252V262"/></g><path d="M70 82H370V116H70Z" fill="#2a1510" opacity=".38"/><path d="M66 80H374" stroke="#fff" stroke-width="6"/><path d="M68 78V122M372 78V122" stroke="#2a1510" stroke-width="6"/><ellipse cx="318" cy="232" rx="27" ry="7" fill="#7c2c15"/><circle cx="304" cy="206" r="25" fill="#dcec3f"/><path d="M285 190Q305 204 294 229M314 183Q306 206 328 213" fill="none" stroke="#fff" stroke-width="3.5"/></svg>';
@@ -977,6 +977,7 @@ function plannerTab(){
   ${pnStrip()}${pnBlocks()}<textarea id="pnnotes" dir="auto" placeholder="Notes: group, courts, what to watch">${esc(PL.notes)}</textarea>
   ${pnHas()?`<div class="two"><button data-a="pnSuggest">Suggest drills</button><button data-a="pnClear">Clear</button></div>`:`<button data-a="pnClear" style="width:100%">Clear</button>`}<div style="height:8px"></div>
   <button class="pri" data-a="pnSave">${PL.editId?"Update plan":"Save plan"}</button>${PL.editId?`<div style="height:6px"></div><button data-a="pnSaveNew" style="width:100%">Save as new copy</button>`:""}<div style="height:6px"></div><button data-a="pnCopy" style="width:100%">Copy as text</button><small id="pnmsg">${esc(PL.msg)}</small></details>
+  <div class="card"><b>Load a session plan</b><small>Adds one plan and its drills from a file. Nothing else in your notebook changes.</small><input type="file" id="spf" accept=".json,application/json" hidden><div style="height:6px"></div><button class="pri" data-a="spPick">Load session plan</button><small id="spmsg" role="status">${esc(PL.smsg||"")}</small></div>
   <div class="card"><b>Export year plan (PDF)</b><small>One page per session week with every drill in detail. Choose the team, then save or share the file.</small><select id="pnexpt" aria-label="Team to export">${[...new Set(S.plans.filter(q=>q.team&&!Array.isArray(q.blocks)).map(pnExK))].sort().map(t=>`<option value="${esc(t)}">${esc(t.replace("|"," · "))}</option>`).join("")}<option value="">All plans</option></select><div style="height:6px"></div><button class="pri" data-a="pnExport">Export PDF</button></div>
   <h2>Saved plans <span>${saved.length}</span></h2>${pnSavedPick(saved)}
   <h2>Drill library</h2>${!PN.EXT&&!PN.libV&&!PN.L.length?`<small>${(S.drills||[]).length?"":"No drills yet. Add your own drill below."}${ADM?" Tap Sync (bottom of the page) to load your private library.":""}</small>`:""}<button data-a="pnNewDrill" style="width:100%;margin-bottom:8px">Add your own drill</button><input id="pnq" type="search" dir="auto" placeholder="Search drills, cues, equipment" value="${esc(PL.q)}" autocomplete="off"><div id="pnlib">${pnLib()}</div>`;
@@ -1047,10 +1048,24 @@ Object.assign(act,{
   pnSwap(d){const pl=planBy(d.p);if(!pl||Array.isArray(pl.blocks))return;const it=(pl.blocks[d.b]||[])[+d.n];if(!it)return;it.id=d.id;pl.savedAt=Date.now();S.ts=Date.now();save();pnClose();render()}
 });
 
+/* ---- load one session plan from a file: only adds or updates that plan and its own drills ---- */
+async function spLoad(f){const say=m=>{PL.smsg=m;const e=pnG("spmsg");if(e)e.textContent=m},tx=(v,n)=>String(v??"").slice(0,n||2000),okId=x=>/^[\w-]{3,80}$/.test(x||""),mn=v=>Math.min(180,Math.max(1,Math.round(+v)||10));let R;
+  try{R=JSON.parse(await f.text())}catch(e){say("That file couldn't be read. Choose the session plan file (.json).");return}
+  const q=R&&R.plan,D=(R&&R.drills)||[];
+  if(!R||R.kind!=="coach-session-plan"||!q||!okId(q.id)||!q.title||!q.blocks||!Array.isArray(D)||!D.every(d=>d&&okId(d.id)&&d.id.startsWith("own-")&&d.name)||!PNB.every(b=>!q.blocks[b.k]||Array.isArray(q.blocks[b.k])&&q.blocks[b.k].every(i=>i&&okId(i.id)))){say("That isn't a session plan file.");return}
+  const ex=S.plans.find(p=>p.id===q.id);if(ex&&!confirm("This plan is already in the app. Replace it and its drills with the file?"))return;
+  S.drills=S.drills||[];D.forEach(d=>{const o={id:d.id,name:tx(d.name,120),cat:tx(d.cat,60),min:mn(d.min),blocks:(d.blocks||[]).filter(k=>PNB.some(b=>b.k===k)),move:tx(d.move,60),setup:tx(d.setup),steps:(Array.isArray(d.steps)?d.steps:[]).map(s=>tx(s,300)),cue:tx(d.cue),equip:tx(d.equip,200),players:tx(d.players,120)},i=S.drills.findIndex(x=>x.id===d.id);if(i<0)S.drills.push(o);else S.drills[i]=o});
+  const bl={};PNB.forEach(b=>bl[b.k]=(q.blocks[b.k]||[]).map(i=>({id:i.id,min:mn(i.min)})));
+  const o={id:q.id,title:tx(q.title,120),team:teams().includes(q.team)?q.team:"",week:+q.week||0,focus:tx(q.focus,20),focus2:tx(q.focus2,20),notes:tx(q.notes),blocks:bl,savedAt:Date.now()};if(+q.season)o.season=+q.season;o.total=pnPlanTotal(o);
+  if(ex)Object.assign(ex,o);else S.plans.push(o);PL.smsg=`Loaded: ${o.title}, ${o.total} min. You can now pick it inside any session.`;save();render()}
+document.addEventListener("change",e=>{if(e.target.id==="spf"){const x=e.target.files[0];e.target.value="";if(x)spLoad(x)}});
+Object.assign(act,{spPick(){pnG("spf").click()}});
+
 /* ---- Annual plan: year view in Planner. The plan itself is loaded from a private file and kept in the notebook (S.ap), never in this code ---- */
 const APC={ground:["Groundstrokes","#2a6db5"],serve:["Serve","#7a4bb0"],net:["Net play","#b83280"],court:["All-court","#0f6f78"],rally:["Rallying","#2f7d4f"],orange:["Orange ball","#a85a06"],match:["Match play","#c0392b"],break:["Break","#66736b"]},APM=["January","February","March","April","May","June","July","August","September","October","November","December"];
 let AP={s:0,w:0,ed:false,mo:null};
-const apStart=y=>{const j=Date.UTC(+y,0,1);return j-(new Date(j).getUTCDay()+1)%7*864e5};
+/* weeks run Saturday to Friday. If 1 January is a Friday (day off), week 1 starts the next day */
+const apStart=y=>{const j=Date.UTC(+y,0,1),n=(new Date(j).getUTCDay()+1)%7;return n===6?j+864e5:j-n*864e5};
 const apDt=t=>new Date(t).toLocaleDateString("en-GB",{day:"numeric",month:"short",timeZone:"UTC"});
 const apRng=(y,w)=>{const a=apStart(y)+(w-1)*6048e5;return apDt(a)+" – "+apDt(a+5184e5)};
 const apIso=(y,w,d)=>new Date(apStart(y)+(w-1)*6048e5+d*864e5).toISOString().slice(0,10);
